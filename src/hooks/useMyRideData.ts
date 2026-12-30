@@ -71,8 +71,6 @@ export function useDashboardData() {
         repository.emergencyContacts.all(),
       ])
       const analytics = fuelAnalytics(fuelLogs)
-      const activeTrip = trips.find((trip) => trip.status === 'Active')
-      const activeGpsPoint = activeTrip ? (await repository.gpsPoints.byTrip(activeTrip.id)).at(-1) : undefined
       const stats: RidingStats = {
         tripCount: trips.length,
         activeTripCount: trips.filter((trip) => trip.status === 'Active').length,
@@ -95,9 +93,31 @@ export function useDashboardData() {
         queue,
         profile,
         emergencyContacts,
-        activeGpsPoint,
         stats,
         fuelAnalytics: analytics,
+      }
+    },
+  })
+}
+
+export function useRideMap(tripId?: string) {
+  return useQuery({
+    queryKey: [...queryKeys.dashboard, 'route', tripId],
+    enabled: Boolean(tripId),
+    networkMode: 'always',
+    queryFn: async () => {
+      if (!tripId) return null
+      const [points, events, photos, stops] = await Promise.all([
+        repository.gpsPoints.byTrip(tripId),
+        repository.rideEvents.byTrip(tripId),
+        repository.photos.byTrip(tripId),
+        repository.plannedStops.byTrip(tripId),
+      ])
+      const cover = photos.find(photo => photo.dataUrl) ?? photos.find(photo => photo.thumbnailDataUrl)
+      return {
+        points, events, stops, cover: cover?.dataUrl || cover?.thumbnailDataUrl,
+        photos: photos.map(({ id, latitude, longitude, caption, thumbnailDataUrl }) =>
+          ({ id, latitude, longitude, caption, thumbnailDataUrl })),
       }
     },
   })

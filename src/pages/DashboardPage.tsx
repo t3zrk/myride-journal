@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Bike, CircleDollarSign, Fuel, MapPin, Route, ShieldCheck, Wrench } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bike, CircleDollarSign, Fuel, MapPin, Play, Plus, ShieldCheck, Wrench } from 'lucide-react'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { ReadinessChecklist } from '../components/ReadinessChecklist'
-import { MotorcycleArtwork, RoadArtwork } from '../components/RiderArtwork'
+import { RideMap } from '../components/RideMap'
+import { ServiceGauge } from '../components/ServiceGauge'
+import { SyncIndicator } from '../components/SyncIndicator'
+import mountainRoad from '../assets/rider/ghats.webp'
+import motorcycleImage from '../assets/rider/motorcycle.webp'
 import { Section } from '../components/ui/Section'
 import { Input } from '../components/ui/Field'
 import { Stat } from '../components/ui/Stat'
-import { useDashboardData, useSettings } from '../hooks/useMyRideData'
+import { useDashboardData, useRideMap, useSettings } from '../hooks/useMyRideData'
 import { answerStructuredQuestion, isSensitiveAssistantQuestion } from '../services/ai/assistant'
 import { explainWithCloud } from '../services/ai/cloud'
 import { deviceAiProviders } from '../services/ai/deviceAi'
@@ -32,13 +36,18 @@ export function DashboardPage() {
     return () => window.clearInterval(timer)
   }, [])
 
+  const activeTrip = data?.trips.find(trip => trip.status === 'Active')
+  const recentTrip = activeTrip ?? data?.trips.filter(trip => trip.status === 'Completed').sort((a, b) => Date.parse(b.startDate) - Date.parse(a.startDate))[0]
+    ?? data?.trips.filter(trip => trip.status === 'Planned').sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate))[0]
+  const { data: route } = useRideMap(recentTrip?.id)
+  const lastFix = route?.points.at(-1)
+  const tripBike = data?.historicalMotorcycles.find(bike => bike.id === recentTrip?.motorcycleId)
+
   if (isLoading || !data) {
     return <div className="grid gap-5"><div className="h-52 animate-pulse rounded-[20px] bg-stone-200" /><div className="h-40 animate-pulse rounded-[20px] bg-stone-200" /></div>
   }
 
   const dashboard = data
-  const activeTrip = data.trips.find((trip) => trip.status === 'Active')
-  const recentTrip = activeTrip ?? [...data.trips].filter((trip) => trip.status === 'Completed').sort((a, b) => b.startDate.localeCompare(a.startDate))[0]
   const activeMotorcycle = data.motorcycles.find((motorcycle) => motorcycle.active)
   const needsActivation = !activeMotorcycle && data.motorcycles.length > 0
   const activeFuel = activeMotorcycle ? data.fuelLogs.filter((log) => log.motorcycleId === activeMotorcycle.id) : []
@@ -92,87 +101,66 @@ export function DashboardPage() {
   return (
     <div className="rider-dashboard grid">
       <header className="rider-masthead">
-        <div>
-          <p className="rider-eyebrow">{data.profile?.name ? `${data.profile.name}’s road journal` : 'Your life. Two wheels.'}</p>
-          <h1>MyRide<span aria-hidden="true">.</span></h1>
-          <p className="rider-masthead-copy">Miles on the clock. Stories off the map.</p>
-        </div>
-        <div className="rider-masthead-actions flex flex-wrap gap-2">
-          <ButtonLink to="/trips/new"><Bike size={17} /> Create trip</ButtonLink>
-          <ButtonLink to="/fuel" variant="outline"><Fuel size={17} /> Log fuel</ButtonLink>
+        <h1 aria-label="MyRide">{data.profile?.name ? `${data.profile.name}’s log` : 'Rider’s log'}</h1>
+        <div className="journal-sync"><SyncIndicator /></div>
+        <div className="rider-masthead-actions">
+          <ButtonLink to="/trips/new"><Plus size={22} /> Create trip</ButtonLink>
+          <ButtonLink to="/fuel" variant="outline"><Fuel size={20} /> Log fuel</ButtonLink>
         </div>
       </header>
 
       {showMaintenanceReminder ? <section role="status" className="surface-muted flex flex-wrap items-center justify-between gap-4 border-l-[3px] border-l-amber-700 px-5 py-4"><div><p className="font-semibold text-stone-950">Maintenance {serviceHealth === 'OVERDUE' ? 'overdue' : 'due'}</p><p className="mt-1 text-sm text-stone-600">{activeMotorcycle.nickname || activeMotorcycle.model} · {formatKm(currentOdometer)}</p></div><ButtonLink to={`/garage/${activeMotorcycle.id}`} variant="outline">Open dossier</ButtonLink></section> : null}
 
-      <section className="rider-hero-grid" aria-label="Your latest ride and motorcycle">
-        {recentTrip ? (
-          <article className="journey-feature">
-            <RoadArtwork />
-            <div className="journey-feature-top">
-              <p className="rider-tab">{recentTrip.status === 'Active' ? 'Ride in progress' : '01 / Latest journey'}</p>
-              <span className="journey-date">{formatDate(recentTrip.startDate)}</span>
-            </div>
-            <div className="journey-feature-copy">
-              <div className="journey-route"><Route size={16} aria-hidden="true" /><span>{recentTrip.origin.label} → {recentTrip.destination.label}</span></div>
-              <h2 className="journey-title">{recentTrip.title}</h2>
-              {recentTrip.status === 'Active' ? <p className="journey-note">{data.activeGpsPoint ? `Last GPS point recorded ${formatDate(data.activeGpsPoint.timestamp, true)}.` : 'The trip is active. Location has not been recorded yet.'}</p> : null}
-            </div>
-            <dl className="journey-instruments">
-              <div><dt>Distance</dt><dd className="metric-number">{formatKm(recentTrip.distanceKm)}</dd></div>
-              <div><dt>Duration</dt><dd className="metric-number">{recentTrip.status === 'Active' ? formatDuration(Math.max(0, Math.floor((now - Date.parse(recentTrip.startDate)) / 60000))) : formatDuration(recentTrip.durationMinutes)}</dd></div>
-              <div><dt>Motorcycle</dt><dd>{data.historicalMotorcycles.find((bike) => bike.id === recentTrip.motorcycleId)?.nickname || data.historicalMotorcycles.find((bike) => bike.id === recentTrip.motorcycleId)?.model || 'Unassigned'}</dd></div>
-            </dl>
-            <div className="journey-feature-footer">
-              <span>{recentTrip.status === 'Active' ? 'Out on the road' : 'A ride worth remembering'}</span>
-              <Link to={`/trips/${recentTrip.id}`} className="journey-open">Open trip <ArrowRight size={16} aria-hidden="true" /></Link>
-            </div>
-          </article>
-        ) : (
-          <article className="journey-feature journey-feature--empty">
-            <RoadArtwork />
-            <div className="journey-feature-top"><p className="rider-tab">01 / The road is waiting</p></div>
-            <div className="journey-feature-copy">
-              <h2 className="journey-title">Take the<br />long way.</h2>
-              <p className="journey-note">Early starts. Unplanned detours. Chai by the road. Keep the rides you’ll want to remember.</p>
-            </div>
-            <div className="journey-feature-footer">
-              <span>No trips recorded yet.</span>
-              <Link to="/trips/new" className="journey-open">Create first trip <ArrowRight size={16} aria-hidden="true" /></Link>
-            </div>
-          </article>
-        )}
-
-        <aside className="rider-garage surface-panel flex flex-col">
-          <div className="rider-garage-head flex items-start justify-between gap-3">
-            <div>
-              <p className="rider-eyebrow">Your riding companion</p>
-              <h2 className="mt-2 text-stone-950">{activeMotorcycle ? activeMotorcycle.nickname || `${activeMotorcycle.manufacturer} ${activeMotorcycle.model}` : needsActivation ? 'No active motorcycle' : 'Make it your garage.'}</h2>
-            </div>
-            {activeMotorcycle ? <span className={`rider-status ${readinessTone}`}>{readinessLabel}</span> : null}
-          </div>
-          <div className="rider-bike-visual">
-            {activeMotorcycle?.photoDataUrl ? <img src={activeMotorcycle.photoDataUrl} alt={activeMotorcycle.nickname || `${activeMotorcycle.manufacturer} ${activeMotorcycle.model}`} /> : <MotorcycleArtwork />}
-          </div>
-          {activeMotorcycle ? <>
-            <dl className="rider-bike-stats mt-3 grid grid-cols-2 gap-x-5 gap-y-4">
-              <Stat label="Odometer" value={formatKm(currentOdometer)} />
-              <Stat label="Recent mileage" value={formatMileage(activeAnalytics?.recentAverageMileage)} detail={`${activeAnalytics?.verifiedIntervals ?? 0} verified intervals`} />
-              <Stat label="Safe range" value={range ? `~${formatKm(range)}` : 'Not enough data'} />
-              <Stat label="Service status" value={serviceHealth} detail={lastService ? `Last at ${formatKm(lastService.odometerKm)}` : 'No service baseline'} />
-            </dl>
-            <div className="rider-garage-link mt-auto pt-4"><ButtonLink to={`/garage/${activeMotorcycle.id}`} variant="ghost" className="px-0 text-teal-900 hover:bg-transparent">Open motorcycle dossier <ArrowUpRight size={15} /></ButtonLink></div>
-          </> : <div className="rider-bike-stats text-sm leading-6 text-stone-600">
-            <p>{needsActivation ? 'Choose a bike in your garage and select “Set active” to see its mileage, range and service history here.' : 'Every bike has a story. Add yours to start keeping its miles, fuel fills and service history together.'}</p>
-            <ButtonLink to="/garage" variant="outline" className="mt-5">Open garage <ArrowUpRight size={15} /></ButtonLink>
+      <article className="journey-feature">
+        <img className={route?.cover ? 'journey-photo personal-cover' : 'journey-photo'} src={route?.cover || mountainRoad}
+          alt="" fetchPriority="high" onError={event => { if (event.currentTarget.getAttribute('src') !== mountainRoad) event.currentTarget.src = mountainRoad }} />
+        {recentTrip ? <>
+          <p className="journey-kicker">{activeTrip ? 'Ride in progress' : recentTrip.status === 'Planned' ? 'Planned ride' : 'Latest ride'}
+            <span>/</span><time dateTime={recentTrip.startDate}>{settings?.dateFormat === 'iso' ? formatDate(recentTrip.startDate) :
+              new Date(recentTrip.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
+          </p>
+          <h2 className="journey-title">{recentTrip.title}</h2>
+          <p className="journey-route">{recentTrip.origin.label} → {recentTrip.destination.label}</p>
+          {recentTrip.status !== 'Planned' && <div className="journey-facts">
+            <span>{formatKm(recentTrip.distanceKm)}</span><span>{activeTrip ? formatDuration(Math.max(0, Math.floor((now - Date.parse(activeTrip.startDate)) / 60000))) : formatDuration(recentTrip.durationMinutes)}</span>
+            {tripBike && <span>{tripBike.nickname || tripBike.model}</span>}
           </div>}
+          {activeTrip && <p className="journey-note">{lastFix ? `Last GPS point recorded ${formatDate(lastFix.timestamp, true)}.` : 'Waiting for the first GPS point.'}</p>}
+          <div className="journey-actions">
+            {route && route.points.length > 1 && <Link to={`/trips/${recentTrip.id}/replay`}><Play size={18} fill="currentColor" /> Replay ride</Link>}
+            <Link to={`/trips/${recentTrip.id}`}>Open trip <ArrowRight size={18} /></Link>
+          </div>
+        </> : <>
+          <p className="journey-kicker">Your riding journal</p>
+          <h2 className="journey-title">Take the<br />long way.</h2>
+          <p className="journey-note"><span>No trips recorded yet.</span> Save the bends, the chai stops and the views along the way.</p>
+          <div className="journey-actions"><Link to="/trips/new">Create first trip <ArrowRight size={18} /></Link></div>
+        </>}
+      </article>
+
+      <div className="rider-pair">
+        <RideMap key={recentTrip?.id ?? 'example'} trip={recentTrip} data={route} />
+        <aside className="rider-garage" aria-label="My garage">
+          <div className="flex items-center justify-between gap-2">
+            <Link className="garage-tag" to="/garage">My garage</Link>
+            {activeMotorcycle && <span className={`rider-status ${readinessTone}`}>{readinessLabel}</span>}
+          </div>
+          <h2>{activeMotorcycle ? activeMotorcycle.nickname || activeMotorcycle.model : needsActivation ? 'No active motorcycle' : 'Make it your garage.'}</h2>
+          {activeMotorcycle ? <dl className="garage-dials">
+            <Stat label="Odometer" value={formatKm(currentOdometer)} />
+            <ServiceGauge odometer={currentOdometer} interval={activeMotorcycle.serviceIntervalKm} baseline={lastService?.odometerKm} />
+          </dl> : <p className="garage-intro">{needsActivation ? 'Choose a bike in your garage and select “Set active” to see its mileage and next service.' : 'Add your bike to track mileage, fuel range and the next service.'}</p>}
+          <Link className="garage-portrait" to={activeMotorcycle ? `/garage/${activeMotorcycle.id}` : '/garage'}>
+            <img src={activeMotorcycle?.photoDataUrl || motorcycleImage} className={activeMotorcycle?.photoDataUrl ? 'personal-bike' : 'bike-art'} alt="" />
+            <span>{activeMotorcycle ? 'Open motorcycle dossier' : 'Open garage'} <ArrowUpRight size={17} /></span>
+          </Link>
         </aside>
-      </section>
+      </div>
 
       <section className="grid gap-5 lg:grid-cols-[1fr_1fr]">
         <div className="rider-logbook surface-panel p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">
-            <div><p className="rider-eyebrow">02 / The logbook</p><h2 className="rider-section-heading mt-2">The road so far</h2></div>
+            <div><p className="rider-eyebrow">The logbook</p><h2 className="rider-section-heading mt-2">The road so far</h2></div>
             <MapPin className="text-teal-900" size={22} />
           </div>
           <dl className="mt-7 grid grid-cols-2 gap-5 xl:grid-cols-3">
@@ -187,10 +175,15 @@ export function DashboardPage() {
 
         <div className="surface-panel p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">
-            <div><p className="rider-eyebrow">03 / Before you roll</p><h2 className={`rider-section-heading mt-2 ${readinessTone}`}>{readinessLabel}</h2></div>
+            <div><p className="rider-eyebrow">Before you roll</p><h2 className={`rider-section-heading mt-2 ${readinessTone}`}>{readinessLabel}</h2></div>
             <ShieldCheck className="text-teal-900" size={24} />
           </div>
           <p className="mt-4 text-sm leading-6 text-stone-600">{activeMotorcycle ? 'Service readiness is derived from your odometer, service interval and qualifying service records.' : 'Activate a motorcycle to calculate service readiness.'}</p>
+          {activeMotorcycle && <dl className="mt-5 grid grid-cols-2 gap-4">
+            <Stat label="Recent mileage" value={formatMileage(activeAnalytics?.recentAverageMileage)} detail={`${activeAnalytics?.verifiedIntervals ?? 0} verified intervals`} />
+            <Stat label="Safe range" value={range ? `~${formatKm(range)}` : 'Not enough data'} />
+            <Stat label="Service status" value={serviceHealth} detail={lastService ? `Last at ${formatKm(lastService.odometerKm)}` : 'No service baseline'} />
+          </dl>}
           {activeMotorcycle ? <details className="mt-5 border-t border-stone-200 pt-4"><summary className="min-h-10 cursor-pointer font-semibold text-stone-800">Open pre-ride checklist</summary><div className="mt-4"><ReadinessChecklist tripId={activeTrip?.id} motorcycleId={activeMotorcycle.id} /></div></details> : null}
         </div>
       </section>

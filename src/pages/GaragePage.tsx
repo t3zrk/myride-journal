@@ -5,6 +5,9 @@ import { Button, ButtonLink } from '../components/ui/Button'
 import { Field, Input, Textarea } from '../components/ui/Field'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
+import { ServiceGauge } from '../components/ServiceGauge'
+import { latestGeneralService } from '../services/maintenance'
+import motorcycleImage from '../assets/rider/motorcycle.webp'
 import { Stat } from '../components/ui/Stat'
 import { useFuelLogs, useInvalidateMyRide, useMaintenanceLogs, useMotorcycles, useSettings } from '../hooks/useMyRideData'
 import { repository } from '../repositories/localRepository'
@@ -55,11 +58,11 @@ export function GaragePage() {
   }
 
   return (
-    <div className="grid gap-8 md:gap-10">
+    <div className="garage-page grid gap-8 md:gap-10">
       <PageHeader
         eyebrow="Garage"
         title="Motorcycle Dossier"
-        description="Keep the identity, technical profile, ownership details and riding history of every motorcycle in one connected record."
+        description="Your bikes, their mileage and the next service."
         actions={<ButtonLink to="/fuel" variant="outline"><Fuel size={17} /> Fuel journal</ButtonLink>}
       />
 
@@ -75,17 +78,18 @@ export function GaragePage() {
               return (
                 <article key={motorcycle.id} className={motorcycle.active ? 'surface-ink overflow-hidden' : 'surface-panel overflow-hidden'}>
                   <div className="grid lg:grid-cols-[minmax(15rem,.52fr)_minmax(0,1fr)]">
-                    <div className={`relative min-h-48 overflow-hidden ${motorcycle.active ? 'bg-white/5' : 'bg-stone-100'}`}>
-                      {motorcycle.photoDataUrl ? <img src={motorcycle.photoDataUrl} alt={`${motorcycle.manufacturer} ${motorcycle.model}`} className="absolute inset-0 h-full w-full object-cover" /> : <div className={`grid h-full min-h-48 place-items-center ${motorcycle.active ? 'text-teal-100/35' : 'text-stone-300'}`}><Bike size={72} strokeWidth={1} /></div>}
-                      <span className={`absolute left-4 top-4 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] backdrop-blur ${motorcycle.active ? 'border border-white/15 bg-stone-950/45 text-white' : 'border border-stone-200 bg-white/85 text-stone-700'}`}>{motorcycle.active ? 'Active motorcycle' : 'Garage'}</span>
+                    <div className="garage-photo relative min-h-48 overflow-hidden">
+                      {motorcycle.photoDataUrl ? <img src={motorcycle.photoDataUrl} alt={`${motorcycle.manufacturer} ${motorcycle.model}`} className="absolute inset-0 h-full w-full object-cover" /> : <img src={motorcycleImage} alt="" className="bike-art absolute inset-0 h-full w-full object-contain" />}
+                      <span className={`absolute left-4 top-4 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] backdrop-blur ${motorcycle.active ? 'border border-white/15 bg-stone-950/80 text-white' : 'border border-stone-200 bg-white/85 text-stone-700'}`}>{motorcycle.active ? 'Active motorcycle' : 'Garage'}</span>
                     </div>
                     <div className="p-5 sm:p-7">
                       <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div><p className={`text-[11px] font-bold uppercase tracking-[0.14em] ${motorcycle.active ? 'text-teal-100/60' : 'text-stone-500'}`}>{motorcycle.manufacturer} · {motorcycle.year || 'Year not recorded'}</p><h2 className={`font-serif mt-2 text-3xl sm:text-4xl ${motorcycle.active ? 'text-white' : 'text-stone-950'}`}>{motorcycle.nickname || `${motorcycle.manufacturer} ${motorcycle.model}`}</h2><p className={`mt-2 text-sm ${motorcycle.active ? 'text-teal-50/55' : 'text-stone-600'}`}>{motorcycle.model}{motorcycle.variant ? ` · ${motorcycle.variant}` : ''}{motorcycle.registration ? ` · ${motorcycle.registration}` : ''}</p></div>
+                        <div><p className={`text-[11px] font-bold uppercase tracking-[0.14em] ${motorcycle.active ? 'text-teal-100/85' : 'text-stone-500'}`}>{motorcycle.manufacturer} · {motorcycle.year || 'Year not recorded'}</p><h2 className={`font-display uppercase mt-2 text-3xl sm:text-4xl ${motorcycle.active ? 'text-white' : 'text-stone-950'}`}>{motorcycle.nickname || `${motorcycle.manufacturer} ${motorcycle.model}`}</h2><p className={`mt-2 text-sm ${motorcycle.active ? 'text-teal-50/85' : 'text-stone-600'}`}>{motorcycle.model}{motorcycle.variant ? ` · ${motorcycle.variant}` : ''}{motorcycle.registration ? ` · ${motorcycle.registration}` : ''}</p></div>
                         {!motorcycle.active ? <Button variant="outline" onClick={async () => { await repository.motorcycles.setActive(motorcycle.id); invalidate() }}>Set active</Button> : null}
                       </div>
-                      <dl className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                      <dl className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         <Stat label="Odometer" value={formatKm(currentOdometer)} />
+                        <ServiceGauge odometer={currentOdometer} interval={motorcycle.serviceIntervalKm} baseline={latestGeneralService(motorcycleMaintenance)?.odometerKm} />
                         <Stat label="Current mileage" value={formatMileage(analytics.recentAverageMileage)} />
                         <Stat label="Best mileage" value={formatMileage(analytics.bestMileage)} />
                         <Stat label="Safe range" value={range ? `~${formatKm(range)}` : 'Not enough data'} />
@@ -99,9 +103,9 @@ export function GaragePage() {
           </div>
         </Section>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[18px] border border-teal-200 bg-teal-50/55 px-5 py-4">
-          <div className="flex items-start gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-teal-900 shadow-sm"><Bike size={19} /></div><div><p className="font-semibold text-stone-950">Your garage is empty.</p><p className="mt-1 text-sm leading-5 text-stone-600">Start with the motorcycle's manufacturer and model. The first motorcycle becomes active automatically.</p></div></div>
-          <span className="rounded-full bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[0.1em] text-teal-900 shadow-sm">2 fields to start</span>
+        <div className="garage-welcome">
+          <div><h2>Your garage is empty.</h2><p>Start with the manufacturer and model. Your first motorcycle becomes active automatically.</p></div>
+          <img src={motorcycleImage} alt="" className="bike-art" />
         </div>
       )}
 

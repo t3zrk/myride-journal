@@ -30,6 +30,7 @@ export default defineConfig(({ command, isPreview }) => {
         ],
       },
       workbox: {
+        globPatterns: ['**/*.{js,css,html,webp}'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/.*\.tile\.openstreetmap\.org\/.*/i,

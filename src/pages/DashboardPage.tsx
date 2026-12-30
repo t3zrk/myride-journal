@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Bike, CircleDollarSign, Fuel, MapPin, Route, ShieldCheck, Wrench } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bike, CircleDollarSign, Fuel, MapPin, Route, ShieldCheck, Wrench } from 'lucide-react'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { ReadinessChecklist } from '../components/ReadinessChecklist'
-import { EmptyState } from '../components/ui/EmptyState'
-import { PageHeader } from '../components/ui/PageHeader'
+import { MotorcycleArtwork, RoadArtwork } from '../components/RiderArtwork'
 import { Section } from '../components/ui/Section'
 import { Input } from '../components/ui/Field'
 import { Stat } from '../components/ui/Stat'
@@ -90,76 +89,89 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="grid gap-8 md:gap-10">
-      <PageHeader
-        eyebrow="Riding journal"
-        title="MyRide"
-        journalTitle
-        description="A quiet record of the road: journeys, fuel, maintenance and the motorcycle behind them."
-        actions={<>
+    <div className="rider-dashboard grid">
+      <header className="rider-masthead">
+        <div>
+          <p className="rider-eyebrow">{data.profile?.name ? `${data.profile.name}’s road journal` : 'Your life. Two wheels.'}</p>
+          <h1>MyRide<span aria-hidden="true">.</span></h1>
+          <p className="rider-masthead-copy">Miles on the clock. Stories off the map.</p>
+        </div>
+        <div className="rider-masthead-actions flex flex-wrap gap-2">
           <ButtonLink to="/trips/new"><Bike size={17} /> Create trip</ButtonLink>
           <ButtonLink to="/fuel" variant="outline"><Fuel size={17} /> Log fuel</ButtonLink>
-        </>}
-      />
+        </div>
+      </header>
 
       {showMaintenanceReminder ? <section role="status" className="surface-muted flex flex-wrap items-center justify-between gap-4 border-l-[3px] border-l-amber-700 px-5 py-4"><div><p className="font-semibold text-stone-950">Maintenance {serviceHealth === 'OVERDUE' ? 'overdue' : 'due'}</p><p className="mt-1 text-sm text-stone-600">{activeMotorcycle.nickname || activeMotorcycle.model} · {formatKm(currentOdometer)}</p></div><ButtonLink to={`/garage/${activeMotorcycle.id}`} variant="outline">Open dossier</ButtonLink></section> : null}
 
-      <section className="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(21rem,.7fr)]">
+      <section className="rider-hero-grid" aria-label="Your latest ride and motorcycle">
         {recentTrip ? (
-          <article className="surface-ink relative isolate min-h-[22rem] overflow-hidden p-6 sm:p-8">
-            <div className="relative flex h-full flex-col">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-teal-100/70">{recentTrip.status === 'Active' ? 'Ride in progress' : 'Latest journey'}</p>
-                <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-white/75">{formatDate(recentTrip.startDate)}</span>
-              </div>
-              <div className="my-auto py-8">
-                <div className="mb-4 flex items-center gap-2 text-amber-300"><Route size={18} /><span className="text-sm font-semibold">{recentTrip.origin.label} → {recentTrip.destination.label}</span></div>
-                <h2 className="font-journal max-w-3xl text-4xl leading-[.98] text-white sm:text-5xl md:text-6xl">{recentTrip.title}</h2>
-                {recentTrip.status === 'Active' ? <p className="mt-5 max-w-2xl text-sm leading-6 text-teal-50/65">{data.activeGpsPoint ? `Last GPS point recorded ${formatDate(data.activeGpsPoint.timestamp, true)}.` : 'The trip is active. Location has not been recorded yet.'}</p> : null}
-              </div>
-              <div className="grid gap-5 border-t border-white/10 pt-5 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
-                <div><p className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/60">Distance</p><p className="metric-number mt-1 text-xl font-semibold text-white">{formatKm(recentTrip.distanceKm)}</p></div>
-                <div><p className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/60">Duration</p><p className="metric-number mt-1 text-xl font-semibold text-white">{recentTrip.status === 'Active' ? formatDuration(Math.max(0, Math.floor((now - Date.parse(recentTrip.startDate)) / 60000))) : formatDuration(recentTrip.durationMinutes)}</p></div>
-                <div><p className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/60">Motorcycle</p><p className="mt-1 truncate text-xl font-semibold text-white">{data.historicalMotorcycles.find((bike) => bike.id === recentTrip.motorcycleId)?.nickname || data.historicalMotorcycles.find((bike) => bike.id === recentTrip.motorcycleId)?.model || 'Unassigned'}</p></div>
-                <ButtonLink to={`/trips/${recentTrip.id}`} variant="outline" className="border-white/20 bg-white/10 text-white hover:border-white/35 hover:bg-white/15 hover:text-white">Open trip <ArrowUpRight size={16} /></ButtonLink>
-              </div>
+          <article className="journey-feature">
+            <RoadArtwork />
+            <div className="journey-feature-top">
+              <p className="rider-tab">{recentTrip.status === 'Active' ? 'Ride in progress' : '01 / Latest journey'}</p>
+              <span className="journey-date">{formatDate(recentTrip.startDate)}</span>
+            </div>
+            <div className="journey-feature-copy">
+              <div className="journey-route"><Route size={16} aria-hidden="true" /><span>{recentTrip.origin.label} → {recentTrip.destination.label}</span></div>
+              <h2 className="journey-title">{recentTrip.title}</h2>
+              {recentTrip.status === 'Active' ? <p className="journey-note">{data.activeGpsPoint ? `Last GPS point recorded ${formatDate(data.activeGpsPoint.timestamp, true)}.` : 'The trip is active. Location has not been recorded yet.'}</p> : null}
+            </div>
+            <dl className="journey-instruments">
+              <div><dt>Distance</dt><dd className="metric-number">{formatKm(recentTrip.distanceKm)}</dd></div>
+              <div><dt>Duration</dt><dd className="metric-number">{recentTrip.status === 'Active' ? formatDuration(Math.max(0, Math.floor((now - Date.parse(recentTrip.startDate)) / 60000))) : formatDuration(recentTrip.durationMinutes)}</dd></div>
+              <div><dt>Motorcycle</dt><dd>{data.historicalMotorcycles.find((bike) => bike.id === recentTrip.motorcycleId)?.nickname || data.historicalMotorcycles.find((bike) => bike.id === recentTrip.motorcycleId)?.model || 'Unassigned'}</dd></div>
+            </dl>
+            <div className="journey-feature-footer">
+              <span>{recentTrip.status === 'Active' ? 'Out on the road' : 'A ride worth remembering'}</span>
+              <Link to={`/trips/${recentTrip.id}`} className="journey-open">Open trip <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
           </article>
         ) : (
-          <EmptyState title="MY RIDING JOURNAL">
-            <p>No trips recorded yet.</p>
-            <p>The archive starts with the first road you choose to record.</p>
-            <ButtonLink to="/trips/new" className="mt-5">Create first trip</ButtonLink>
-          </EmptyState>
+          <article className="journey-feature journey-feature--empty">
+            <RoadArtwork />
+            <div className="journey-feature-top"><p className="rider-tab">01 / The road is waiting</p></div>
+            <div className="journey-feature-copy">
+              <h2 className="journey-title">Take the<br />long way.</h2>
+              <p className="journey-note">Early starts. Unplanned detours. Chai by the road. Keep the rides you’ll want to remember.</p>
+            </div>
+            <div className="journey-feature-footer">
+              <span>No trips recorded yet.</span>
+              <Link to="/trips/new" className="journey-open">Create first trip <ArrowRight size={16} aria-hidden="true" /></Link>
+            </div>
+          </article>
         )}
 
-        <aside className="surface-panel flex flex-col p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-4">
+        <aside className="rider-garage surface-panel flex flex-col">
+          <div className="rider-garage-head flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">Motorcycle status</p>
-              <h2 className="font-serif mt-2 text-3xl leading-none text-stone-950">{activeMotorcycle ? activeMotorcycle.nickname || `${activeMotorcycle.manufacturer} ${activeMotorcycle.model}` : 'No active motorcycle'}</h2>
+              <p className="rider-eyebrow">Your riding companion</p>
+              <h2 className="mt-2 text-stone-950">{activeMotorcycle ? activeMotorcycle.nickname || `${activeMotorcycle.manufacturer} ${activeMotorcycle.model}` : 'Make it your garage.'}</h2>
             </div>
-            <span className={`rounded-full bg-stone-100 px-3 py-1 text-xs font-bold ${readinessTone}`}>{readinessLabel}</span>
+            {activeMotorcycle ? <span className={`rider-status ${readinessTone}`}>{readinessLabel}</span> : null}
+          </div>
+          <div className="rider-bike-visual">
+            {activeMotorcycle?.photoDataUrl ? <img src={activeMotorcycle.photoDataUrl} alt={activeMotorcycle.nickname || `${activeMotorcycle.manufacturer} ${activeMotorcycle.model}`} /> : <MotorcycleArtwork />}
           </div>
           {activeMotorcycle ? <>
-            <dl className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+            <dl className="rider-bike-stats mt-3 grid grid-cols-2 gap-x-5 gap-y-4">
               <Stat label="Odometer" value={formatKm(currentOdometer)} />
               <Stat label="Recent mileage" value={formatMileage(activeAnalytics?.recentAverageMileage)} detail={`${activeAnalytics?.verifiedIntervals ?? 0} verified intervals`} />
               <Stat label="Safe range" value={range ? `~${formatKm(range)}` : 'Not enough data'} />
               <Stat label="Service status" value={serviceHealth} detail={lastService ? `Last at ${formatKm(lastService.odometerKm)}` : 'No service baseline'} />
             </dl>
-            <div className="mt-auto pt-6"><ButtonLink to={`/garage/${activeMotorcycle.id}`} variant="ghost" className="px-0 text-teal-900 hover:bg-transparent">Open motorcycle dossier <ArrowUpRight size={15} /></ButtonLink></div>
-          </> : <div className="mt-6 text-sm leading-6 text-stone-600"><p>Add a motorcycle in Garage to calculate its current mileage, range and service readiness.</p><ButtonLink to="/garage" variant="outline" className="mt-5">Open garage</ButtonLink></div>}
+            <div className="rider-garage-link mt-auto pt-4"><ButtonLink to={`/garage/${activeMotorcycle.id}`} variant="ghost" className="px-0 text-teal-900 hover:bg-transparent">Open motorcycle dossier <ArrowUpRight size={15} /></ButtonLink></div>
+          </> : <div className="rider-bike-stats text-sm leading-6 text-stone-600"><p>Every bike has a story. Add yours to start keeping its miles, fuel fills and service history together.</p><ButtonLink to="/garage" variant="outline" className="mt-5">Open garage <ArrowUpRight size={15} /></ButtonLink></div>}
         </aside>
       </section>
 
       <section className="grid gap-5 lg:grid-cols-[1fr_1fr]">
-        <div className="surface-panel p-5 sm:p-6">
+        <div className="rider-logbook surface-panel p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">
-            <div><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">Lifetime record</p><h2 className="font-serif mt-1 text-3xl">The road so far</h2></div>
+            <div><p className="rider-eyebrow">02 / The logbook</p><h2 className="rider-section-heading mt-2">The road so far</h2></div>
             <MapPin className="text-teal-900" size={22} />
           </div>
-          <dl className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <dl className="mt-7 grid grid-cols-2 gap-5 xl:grid-cols-3">
             <Stat label="Total distance" value={formatKm(data.stats.totalDistanceKm)} />
             <Stat label="Riding time" value={formatDuration(data.stats.totalDurationMinutes)} />
             <Stat label="Trips" value={`${data.stats.tripCount}`} />
@@ -171,7 +183,7 @@ export function DashboardPage() {
 
         <div className="surface-panel p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">
-            <div><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">Ride readiness</p><h2 className={`font-serif mt-1 text-3xl ${readinessTone}`}>{readinessLabel}</h2></div>
+            <div><p className="rider-eyebrow">03 / Before you roll</p><h2 className={`rider-section-heading mt-2 ${readinessTone}`}>{readinessLabel}</h2></div>
             <ShieldCheck className="text-teal-900" size={24} />
           </div>
           <p className="mt-4 text-sm leading-6 text-stone-600">{activeMotorcycle ? 'Service readiness is derived from your odometer, service interval and qualifying service records.' : 'Activate a motorcycle to calculate service readiness.'}</p>

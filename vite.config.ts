@@ -13,13 +13,13 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'pwa-icon-180.png', 'pwa-icon-192.png', 'pwa-icon-512.png'],
+      includeAssets: ['favicon.svg', 'pwa-icon-180.png', 'pwa-icon-192.png', 'pwa-icon-512.png', 'fonts/barlow-condensed-bold.ttf'],
       manifest: {
         name: 'MyRide',
         short_name: 'MyRide',
         description: 'Personal motorcycle trip journal and riding dossier.',
-        theme_color: '#12342E',
-        background_color: '#F4F6F4',
+        theme_color: '#1a3029',
+        background_color: '#f5f3ec',
         display: 'standalone',
         start_url: base,
         scope: base,

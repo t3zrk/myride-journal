@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-bold.ttf") format("truetype");
+}
+
 @theme {
   --color-stone-50: #faf8f5;
   --color-stone-100: #f3efe9;
@@ -21,6 +29,7 @@
   --color-teal-900: #0e5e5a;
   --color-teal-950: #0b403d;
   --font-sans: Aptos, "Segoe UI Variable", "Segoe UI", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
 }
 
 :root {
@@ -105,10 +114,9 @@ summary:focus-visible {
 
 .surface-panel {
   border: 1px solid rgb(214 204 194 / 0.78);
-  border-radius: 18px;
-  background: rgb(255 255 255 / 0.82);
-  box-shadow: 0 1px 2px rgb(26 24 23 / 0.025), 0 14px 40px rgb(26 24 23 / 0.04);
-  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  background: #fffef9;
+  box-shadow: 0 3px 10px rgb(48 44 41 / 0.025);
 }
 
 .surface-muted {
@@ -126,10 +134,10 @@ summary:focus-visible {
 }
 
 .page-heading {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: clamp(2.45rem, 2rem + 1.2vw, 3.7rem);
-  font-weight: 500;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   line-height: 0.98;
 }
 
@@ -180,7 +188,7 @@ main > div { animation: page-enter 220ms cubic-bezier(.2,.7,.2,1); }
 }
 
 @media (max-width: 639px) {
-  .surface-panel { border-radius: 15px; }
+  .surface-panel { border-radius: 10px; }
   .page-heading { font-size: clamp(2.35rem, 12vw, 3.15rem); }
 }
 
@@ -190,6 +198,102 @@ main > div { animation: page-enter 220ms cubic-bezier(.2,.7,.2,1); }
 .surface-ink .stat-block dd > span:first-child { color: #fff; }
 .surface-ink .stat-block dd > span + span { color: rgb(255 255 255 / 0.58); }
 .surface-ink label { color: rgb(255 255 255 / 0.72); }
+
+/* A rider's field journal: road markings, instrument type and a little dust. */
+.rider-app {
+  background: #f5f3ec;
+  background-image: radial-gradient(#8c80670d .6px, transparent .6px);
+  background-size: 5px 5px;
+}
+
+.rider-sidebar { background: #1a3029; }
+.rider-brand-mark { width: 44px; height: 44px; color: #e9ab85; }
+.rider-wordmark { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; line-height: .9; letter-spacing: .025em; text-transform: uppercase; }
+.rider-sidebar .rider-nav-active { background: #31463b; color: #fff9e9; border-left-color: #ee9269; }
+.rider-sidebar-tag { display: flex; gap: 7px; align-items: center; font: 600 10px/1.4 var(--font-sans); letter-spacing: .14em; color: #c1cbb8; text-transform: uppercase; }
+.rider-sidebar-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #dca27b; }
+.rider-topbar { background: rgb(245 243 236 / .95); }
+.rider-masthead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.rider-eyebrow { font-size: .65rem; font-weight: 750; line-height: 1.6; letter-spacing: .16em; text-transform: uppercase; color: #625b55; }
+.rider-masthead h1 { font-family: var(--font-display); font-size: clamp(3.6rem, 5vw, 5.6rem); font-weight: 700; line-height: .9; letter-spacing: -.025em; text-transform: uppercase; }
+.rider-masthead h1 span { color: #b54d2d; }
+.rider-masthead .rider-eyebrow { margin-bottom: 12px; }
+.rider-masthead-copy { margin: 12px 0 0; font-size: .9rem; color: #625b55; }
+.rider-hero-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1.65fr) minmax(19rem, .8fr); }
+.journey-feature { position: relative; isolation: isolate; display: flex; min-height: 420px; overflow: hidden; flex-direction: column; padding: 28px; border: 1px solid #243e32; border-radius: 12px; color: #fff7e4; background: #1a3029; }
+.journey-feature::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, #1a3029 6%, #1a3029ee 30%, #1a302940 70%, #1a302900); }
+.journey-feature > .road-artwork { position: absolute; z-index: -2; width: min(100%, 680px); height: 100%; right: -6%; top: 0; color: #f0e2bf; object-fit: cover; }
+.journey-feature-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.rider-tab { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #8a9b7f; padding: 5px 9px; color: #e4e6d1; font: 700 10px/1.4 var(--font-sans); letter-spacing: .13em; text-transform: uppercase; }
+.rider-tab::before { content: ""; width: 5px; height: 5px; background: #eaa37b; }
+.journey-date { color: #d4d9c8; font-size: .7rem; font-variant-numeric: tabular-nums; }
+.journey-feature-copy { position: relative; padding: 45px 0 34px; margin-block: auto; }
+.journey-route { display: flex; align-items: center; gap: 8px; max-width: 90%; color: #f0b28e; font-size: .8rem; font-weight: 600; }
+.journey-route svg { flex-shrink: 0; }
+.journey-title { max-width: 82%; margin-top: 14px; font-family: var(--font-display); font-size: clamp(2.8rem, 4.3vw, 4.9rem); font-weight: 700; line-height: .98; letter-spacing: .005em; text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
+.journey-note { max-width: 34ch; margin-top: 17px; color: #d0d8c8; font-size: .8rem; line-height: 1.7; }
+.journey-instruments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding-top: 20px; border-top: 1px solid #6f846858; }
+.journey-instruments dt { color: #c6ceb9; font-size: .6rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.journey-instruments dd { margin-top: 5px; font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; }
+.journey-feature-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 20px; }
+.journey-feature-footer > span { font-size: .57rem; font-weight: 600; color: #c1cbb8; letter-spacing: .13em; text-transform: uppercase; }
+.journey-open { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 42px; border-bottom: 1px solid #e4ac84; font-size: .8rem; font-weight: 650; color: #fff7e4; transition: color .18s; }
+.journey-open:hover { color: #f0b28e; }
+.journey-open:focus-visible { outline: 2px solid #f0b28e; outline-offset: 5px; }
+.journey-feature--empty .journey-title { max-width: 77%; }
+.journey-feature--empty .journey-feature-copy { padding-block: 30px; }
+.journey-feature--empty .journey-note { max-width: 30ch; }
+.rider-garage { min-width: 0; padding: 24px; }
+.rider-garage h2 { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
+.rider-bike-visual { display: grid; height: 106px; margin-block: 6px 12px; overflow: hidden; place-items: center; color: #455441; }
+.motorcycle-artwork { width: 100%; max-width: 270px; height: 100%; }
+.rider-bike-visual img { width: 100%; height: 100%; object-fit: contain; }
+.rider-garage .stat-block { padding-top: 9px; }
+.rider-garage .stat-block dt { font-size: .58rem; letter-spacing: .08em; }
+.rider-garage .metric-number { font-family: var(--font-display); font-weight: 700; font-size: 1.85rem; line-height: 1.1; }
+.rider-garage .stat-block::before { width: 20px; background: #b54d2d; }
+.rider-garage .stat-block dd > span + span { font-size: .67rem; line-height: 1.5; }
+.rider-status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid currentColor; border-radius: 3px; font-size: .57rem; font-weight: 750; letter-spacing: .055em; white-space: nowrap; }
+.rider-logbook { background: #eae6d9; border-color: #d7d1bf; }
+.rider-logbook .stat-block::before { background: #a8492c; }
+.rider-logbook .stat-block dt { color: #625b55; }
+.rider-logbook .metric-number { font-family: var(--font-display); font-size: 2.1rem; font-weight: 700; }
+.rider-section-heading { font-family: var(--font-display); font-size: 2.1rem; font-weight: 700; line-height: 1; }
+.rider-dashboard { gap: 28px; }
+
+@media (min-width: 1536px) {
+  .journey-feature { min-height: 460px; }
+}
+@media (max-width: 1199px) {
+  .rider-hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .journey-feature { min-height: 380px; }
+  .rider-garage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 28px; }
+  .rider-garage-head { grid-column: 1; }
+  .rider-garage .rider-bike-visual { grid-column: 1; }
+  .rider-garage .rider-bike-stats { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-top: 0; }
+  .rider-garage .rider-garage-link { grid-column: 1 / -1; }
+}
+@media (max-width: 639px) {
+  .rider-masthead { align-items: flex-start; flex-direction: column; gap: 18px; }
+  .rider-masthead h1 { font-size: 4.2rem; }
+  .rider-masthead-copy { font-size: .8rem; }
+  .rider-masthead-actions { width: 100%; }
+  .rider-masthead-actions > a:first-child { flex: 1; }
+  .journey-feature { min-height: 390px; padding: 21px; border-radius: 9px; }
+  .journey-feature-copy { padding-block: 34px; }
+  .journey-title { font-size: 3.2rem; max-width: 91%; }
+  .journey-route { font-size: .7rem; max-width: 100%; }
+  .journey-instruments { gap: 10px; }
+  .journey-instruments dt { font-size: .51rem; }
+  .journey-instruments dd { font-size: .86rem; }
+  .journey-feature > .road-artwork { width: 520px; max-width: none; right: -42%; opacity: .8; }
+  .journey-feature-footer { flex-wrap: wrap; }
+  .journey-feature--empty .journey-title { max-width: 90%; }
+  .rider-garage { display: flex; padding: 20px; }
+  .rider-garage .rider-bike-stats { margin-top: 10px; }
+  .rider-bike-visual { height: 120px; }
+  .rider-dashboard { gap: 22px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

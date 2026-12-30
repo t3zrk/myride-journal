@@ -25,6 +25,8 @@ test('production shell and journal stay available offline', async ({ page, conte
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'MyRide', exact: true })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  expect(await page.evaluate(() => document.fonts.check('700 24px "Barlow Condensed"'))).toBe(true)
   await page.getByRole('link', { name: 'Trips', exact: true }).first().click()
   await expect(page.getByRole('heading', { name: 'Journey Archive' })).toBeVisible()
   await page.getByRole('link', { name: 'Create first trip' }).click()

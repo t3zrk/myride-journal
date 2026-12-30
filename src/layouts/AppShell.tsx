@@ -1,8 +1,9 @@
-import { Bike, CircleDollarSign, Fuel, Gauge, Menu, Settings, UserRound, Warehouse, X } from 'lucide-react'
+import { Bike, CircleDollarSign, Fuel, Gauge, Menu, Route, Settings, UserRound, Warehouse, X } from 'lucide-react'
 import type { PropsWithChildren } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { SyncIndicator } from '../components/SyncIndicator'
 import { ActiveTripTracker } from '../components/ActiveTripTracker'
+import { RiderMark } from '../components/RiderArtwork'
 import { Button } from '../components/ui/Button'
 import { useUiStore } from '../stores/uiStore'
 import { cn } from '../utils/cn'
@@ -43,20 +44,20 @@ export function AppShell({ children }: PropsWithChildren) {
   const setSidebarOpen = useUiStore((state) => state.setSidebarOpen)
 
   return (
-    <div className="min-h-svh bg-stone-50 text-stone-950">
+    <div className="rider-app min-h-svh text-stone-950">
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex w-[15rem] flex-col overflow-y-auto border-r border-white/10 bg-[#102d2a] px-4 py-5 text-white shadow-2xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none',
+          'rider-sidebar fixed inset-y-0 left-0 z-40 flex w-[15rem] flex-col overflow-y-auto border-r border-white/10 px-4 py-7 text-white shadow-2xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
         aria-label="Primary navigation"
       >
         <div className="flex items-start justify-between gap-4 px-1">
           <NavLink to="/" className="flex items-center gap-3" onClick={() => setSidebarOpen(false)}>
-            <span className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-amber-300"><Bike size={20} aria-hidden="true" /></span>
+            <span className="rider-brand-mark shrink-0"><RiderMark /></span>
             <span>
-              <span className="font-journal block text-[1.85rem] leading-none text-white">MyRide</span>
-              <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.18em] text-teal-100/70">Personal road journal</span>
+              <span className="rider-wordmark block text-white">MyRide</span>
+              <span className="mt-2 block text-[8px] font-bold uppercase tracking-[0.18em] text-[#c1cbb8]">A motorcycle journal</span>
             </span>
           </NavLink>
           <Button variant="ghost" className="h-10 min-h-10 px-2 text-white hover:bg-white/10 hover:text-white lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close menu">
@@ -65,7 +66,7 @@ export function AppShell({ children }: PropsWithChildren) {
         </div>
 
         <div className="mt-8 h-px bg-white/10" />
-        <p className="mt-6 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-teal-100/60">Journal</p>
+        <p className="mt-6 px-3 text-[9px] font-bold uppercase tracking-[0.18em] text-[#b6c1ad]">The rider’s log</p>
         <nav className="mt-2 grid gap-1" aria-label="Main pages">
           {desktopNavItems.map((item) => (
             <NavLink
@@ -74,8 +75,8 @@ export function AppShell({ children }: PropsWithChildren) {
               end={item.to === '/'}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) => cn(
-                'group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-teal-50/65 transition duration-150 hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300',
-                isActive && 'bg-white/10 text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.05)]',
+                'group flex min-h-12 items-center gap-3 rounded-r-md border-l-2 border-transparent px-3 text-sm font-semibold text-[#c1cbb8] transition duration-150 hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300',
+                isActive && 'rider-nav-active',
               )}
             >
               <item.icon className="opacity-70 transition group-hover:opacity-100" size={18} aria-hidden="true" />
@@ -86,8 +87,10 @@ export function AppShell({ children }: PropsWithChildren) {
 
         <div className="mt-auto px-3 pt-8">
           <div className="border-t border-white/10 pt-5">
-            <p className="font-serif text-lg leading-snug text-white">Ride first.<br />The journal follows.</p>
-            <p className="mt-3 text-xs leading-5 text-teal-100/55">Trips, fuel, maintenance and costs stay connected to the motorcycle that created them.</p>
+            <Route size={25} strokeWidth={1.3} className="mb-4 text-[#e9ab85]" aria-hidden="true" />
+            <p className="font-display text-[1.9rem] font-bold uppercase leading-[.98] tracking-wide text-[#f5eddb]">Take the<br />long way home.</p>
+            <p className="mt-3 text-xs leading-5 text-[#b6c1ad]">For the miles, the chai stops,<br />and the stories in between.</p>
+            <p className="rider-sidebar-tag mt-6">Ride. Record. Repeat.</p>
           </div>
         </div>
       </aside>
@@ -95,12 +98,12 @@ export function AppShell({ children }: PropsWithChildren) {
       {sidebarOpen ? <button className="fixed inset-0 z-30 bg-stone-950/35 backdrop-blur-[2px] lg:hidden" aria-label="Close menu" onClick={() => setSidebarOpen(false)} /> : null}
 
       <div className="lg:pl-[15rem]">
-        <header className="sticky top-0 z-20 grid min-h-16 grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-stone-200/80 bg-[#faf8f5]/90 px-4 backdrop-blur-xl md:px-7 lg:px-9">
+        <header className="rider-topbar sticky top-0 z-20 grid min-h-16 grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-stone-300/60 px-4 backdrop-blur-xl md:px-7 lg:grid-cols-[1fr_auto] lg:px-9">
           <Button variant="ghost" className="h-10 min-h-10 px-2 lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
             <Menu size={21} />
           </Button>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-bold uppercase tracking-[0.15em] text-stone-500">MyRide / <span className="text-stone-800">{pageLabel(pathname)}</span></p>
+            <p className="flex items-center gap-2.5 truncate text-[10px] font-bold uppercase tracking-[0.15em] text-stone-500"><Route size={14} className="hidden text-[#a8492c] sm:block" aria-hidden="true" /><span>MyRide <span className="mx-1 text-stone-400">/</span> <span className="text-stone-800">{pageLabel(pathname)}</span></span></p>
           </div>
           <SyncIndicator />
         </header>

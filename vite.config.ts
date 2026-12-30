@@ -3,10 +3,11 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const base = process.env.GITHUB_ACTIONS === 'true' ? '/myride-journal/' : '/'
-
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => {
+  // CI browser tests import source modules from /src; only production uses the Pages prefix.
+  const base = process.env.GITHUB_ACTIONS === 'true' && (command === 'build' || isPreview) ? '/myride-journal/' : '/'
+  return {
   base,
   plugins: [
     react(),
@@ -42,4 +43,5 @@ export default defineConfig({
       },
     }),
   ],
+  }
 })

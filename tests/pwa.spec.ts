@@ -33,7 +33,9 @@ test('production shell and journal stay available offline', async ({ page, conte
   }
   await page.getByRole('link', { name: 'Trips', exact: true }).first().click()
   await expect(page.getByRole('heading', { name: 'Journey Archive' })).toBeVisible()
+  await page.locator('.journal-scene').evaluate((image: HTMLImageElement) => image.decode())
   await page.getByRole('link', { name: 'Create first trip' }).click()
+  await page.locator('.journal-scene').evaluate((image: HTMLImageElement) => image.decode())
   await page.getByLabel('Trip name').fill('Offline PWA Ride')
   await page.getByLabel('Start location').fill('Offline start')
   await page.getByLabel('Destination', { exact: true }).fill('Offline finish')

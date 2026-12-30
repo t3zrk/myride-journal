@@ -13,7 +13,7 @@ export function Field({ label, error, children }: PropsWithChildren<FieldProps>)
   )
 }
 
-const control = 'min-h-11 min-w-0 w-full rounded-xl border border-stone-300 bg-white/85 px-3.5 py-2 text-base text-stone-950 shadow-[inset_0_1px_1px_rgb(26_24_23/0.02)] outline-none transition duration-150 hover:border-stone-400 focus:border-teal-800 focus:bg-white focus:shadow-[0_0_0_3px_rgb(14_94_90/0.1)] disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500'
+const control = 'journal-field min-h-11 min-w-0 w-full rounded-xl border border-stone-300 bg-white/85 px-3.5 py-2 text-base text-stone-950 shadow-[inset_0_1px_1px_rgb(26_24_23/0.02)] outline-none transition duration-150 hover:border-stone-400 focus:border-teal-800 focus:bg-white focus:shadow-[0_0_0_3px_rgb(14_94_90/0.1)] disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500'
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(control, props.className)} />

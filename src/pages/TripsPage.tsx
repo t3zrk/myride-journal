@@ -39,21 +39,21 @@ export function TripsPage() {
 
   return (
     <div className="grid gap-8 md:gap-10">
-      <PageHeader
+      <PageHeader scene="switchbacks"
         eyebrow="Trips"
         title="Journey Archive"
-        description="Every recorded road, grouped chronologically. Search the archive without turning it into a spreadsheet."
-        actions={<ButtonLink to="/trips/new">Create trip</ButtonLink>}
+        description="Revisit a ride or plan your next route."
+        actions={trips.length ? <ButtonLink to="/trips/new">Create trip</ButtonLink> : null}
       />
 
       {trips.length === 0 ? (
         <EmptyState title="NO TRIPS RECORDED YET">
-          <p>Your trip archive is empty. Create the first journey; no sample trips are injected here.</p>
+          <p>Pick a destination, then add stops, photos and notes along the way.</p>
           <ButtonLink to="/trips/new" className="mt-5">Create first trip</ButtonLink>
         </EmptyState>
       ) : (
         <>
-          <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="surface-ink grid grid-cols-2 gap-5 p-5 md:grid-cols-4">
             <Stat label="Journeys" value={`${trips.length}`} />
             <Stat label="Completed distance" value={formatKm(totalDistance)} />
             <Stat label="Active" value={`${active}`} />
@@ -78,21 +78,21 @@ export function TripsPage() {
             {Object.entries(grouped).sort((a, b) => b[0].localeCompare(a[0])).map(([groupYear, groupTrips]) => (
               <section key={groupYear} className="grid gap-1">
                 <div className="mb-3 flex items-center gap-3"><CalendarDays size={18} className="text-amber-700" /><h2 className="font-serif text-3xl text-stone-950">{groupYear}</h2><span className="h-px flex-1 bg-stone-200" /></div>
-                <div className="divide-y divide-stone-200 border-y border-stone-200">
+                <div className="surface-panel divide-y divide-stone-200">
                   {groupTrips.map((trip) => {
                     const motorcycle = historicalMotorcycles.find((item) => item.id === trip.motorcycleId)
                     return (
-                      <Link key={trip.id} to={`/trips/${trip.id}`} className="group grid gap-4 py-5 transition hover:bg-white/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 md:-mx-3 md:grid-cols-[7.5rem_minmax(0,1fr)_minmax(12rem,auto)_auto] md:items-center md:rounded-xl md:px-3">
+                      <Link key={trip.id} to={`/trips/${trip.id}`} className="group grid gap-3 p-4 transition hover:bg-white/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 md:grid-cols-[7.5rem_minmax(0,1fr)_minmax(10rem,14rem)_auto] md:items-center md:rounded-md md:px-5">
                         <div>
-                          <p className="text-sm font-semibold text-stone-800">{formatDate(trip.startDate)}</p>
+                          <p className="text-sm font-bold text-amber-800">{formatDate(trip.startDate)}</p>
                           <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em] ${trip.status === 'Active' ? 'bg-teal-100 text-teal-950' : trip.status === 'Completed' ? 'bg-stone-100 text-stone-700' : trip.status === 'Planned' ? 'bg-amber-50 text-amber-800' : 'bg-stone-100 text-stone-600'}`}>{trip.status}</span>
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-serif truncate text-2xl text-stone-950 transition group-hover:text-teal-900">{trip.title}</h3>
                           <p className="mt-1 truncate text-sm text-stone-600">{trip.origin.label} → {trip.destination.label}</p>
                         </div>
-                        <div className="text-sm text-stone-600 md:text-right">
-                          <p className="font-semibold text-stone-800">{formatKm(trip.distanceKm)}</p>
+                        <div className="wrap-anywhere text-sm text-stone-600 md:text-right">
+                          <p className="font-display text-2xl text-stone-800">{formatKm(trip.distanceKm)}</p>
                           <p className="mt-1">{motorcycle?.nickname || motorcycle?.model || 'No motorcycle assigned'}</p>
                         </div>
                         <ArrowUpRight size={17} className="hidden text-stone-400 transition group-hover:text-teal-900 md:block" />

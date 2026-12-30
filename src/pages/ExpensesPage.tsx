@@ -12,7 +12,7 @@ import { repository } from '../repositories/localRepository'
 import type { ExpenseLog } from '../types/myride'
 import { formatDate, formatMoney, toLocalDateTimeInput } from '../utils/record'
 
-const colors = ['#0E5E5A', '#247A74', '#B45309', '#625B55', '#5E7468', '#9A6B2E', '#8C4A43']
+const colors = ['#214c31', '#ba4916', '#d29833', '#60554a', '#67805c', '#915d26', '#7f3632']
 
 function chartSummary(title: string, items: Array<{ name: string; value: number }>) {
   return `${title}: ${items.map((item) => `${item.name}, ${formatMoney(item.value)}`).join('; ')}`
@@ -95,7 +95,7 @@ export function ExpensesPage() {
 
   return (
     <div className="grid gap-8 md:gap-10">
-      <PageHeader eyebrow="Expenses" title="Riding Costs" description="A factual ledger of what the road costs—kept separate from the memories, but linked to the trip and motorcycle that created each expense." />
+      <PageHeader scene="wallet" eyebrow="Expenses" title="Riding Costs" description="See where your money went, from roadside tea to the next service." />
 
       <section className="surface-ink grid gap-7 p-6 sm:p-8 lg:grid-cols-[minmax(15rem,.8fr)_minmax(0,1.4fr)] lg:items-end">
         <div><p className="text-[11px] font-bold uppercase tracking-[0.15em] text-teal-100/55">Total recorded spend</p><p className="metric-number mt-3 text-5xl font-semibold tracking-tight text-white sm:text-6xl">{formatMoney(total)}</p><p className="mt-3 text-sm text-teal-50/55">Across {expenses.length} expense {expenses.length === 1 ? 'record' : 'records'}.</p></div>

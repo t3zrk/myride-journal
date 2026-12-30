@@ -1,26 +1,46 @@
 import type { ReactNode } from 'react'
-import { cn } from '../../utils/cn'
+import compass from '../../assets/rider/compass.webp'
+import fuel from '../../assets/rider/fuel.webp'
+import gauge from '../../assets/rider/gauge.webp'
+import ghats from '../../assets/rider/ghats.webp'
+import rider from '../../assets/rider/rider.webp'
+import summit from '../../assets/rider/summit.webp'
+import switchbacks from '../../assets/rider/switchbacks.webp'
+import wallet from '../../assets/rider/wallet.webp'
+import workshop from '../../assets/rider/workshop.webp'
+
+const scenes = { compass, fuel, gauge, ghats, rider, summit, switchbacks, wallet, workshop }
 
 interface PageHeaderProps {
+  scene: keyof typeof scenes
   eyebrow: string
   title: string
   description?: ReactNode
   actions?: ReactNode
-  journalTitle?: boolean
+  photo?: string
+  photoAlt?: string
 }
 
-export function PageHeader({ eyebrow, title, description, actions, journalTitle = false }: PageHeaderProps) {
+export function PageHeader({ scene, eyebrow, title, description, actions, photo, photoAlt }: PageHeaderProps) {
   return (
-    <header className="relative grid gap-5 pb-2 md:flex md:flex-wrap md:items-end">
-      <div className="min-w-0 wrap-anywhere md:flex-[1_1_16rem]">
-        <div className="mb-3 flex items-center gap-3">
-          <span aria-hidden="true" className="h-px w-9 bg-amber-700" />
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-teal-900">{eyebrow}</p>
-        </div>
-        <h1 className={cn('page-heading text-stone-950', journalTitle && 'font-journal')}>{title}</h1>
-        {description ? <div className="mt-3 max-w-3xl text-sm leading-6 text-stone-600 md:text-[15px]">{description}</div> : null}
+    <header className="journal-cover">
+      <img
+        className="journal-scene"
+        src={photo || scenes[scene]}
+        alt={photo ? photoAlt ?? '' : ''}
+        onError={photo ? ({ currentTarget }) => {
+          if (currentTarget.getAttribute('src') !== scenes[scene]) {
+            currentTarget.alt = ''
+            currentTarget.src = scenes[scene]
+          }
+        } : undefined}
+      />
+      <div className="journal-heading">
+        <p>{eyebrow}</p>
+        <h1>{title}</h1>
+        {description && <div className="mt-2 text-sm leading-relaxed md:text-base">{description}</div>}
       </div>
-      {actions ? <div className="flex max-w-full flex-wrap gap-2">{actions}</div> : null}
+      {actions && <div className="journal-actions flex flex-wrap gap-2">{actions}</div>}
     </header>
   )
 }

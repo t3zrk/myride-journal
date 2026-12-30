@@ -1,3 +1,4 @@
+import { tripCover } from '../utils/tripCover'
 import { useCallback } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { repository } from '../repositories/localRepository'
@@ -113,9 +114,8 @@ export function useRideMap(tripId?: string) {
         repository.photos.byTrip(tripId),
         repository.plannedStops.byTrip(tripId),
       ])
-      const cover = photos.find(photo => photo.dataUrl) ?? photos.find(photo => photo.thumbnailDataUrl)
       return {
-        points, events, stops, cover: cover?.dataUrl || cover?.thumbnailDataUrl,
+        points, events, stops, cover: tripCover(photos),
         photos: photos.map(({ id, latitude, longitude, caption, thumbnailDataUrl }) =>
           ({ id, latitude, longitude, caption, thumbnailDataUrl })),
       }

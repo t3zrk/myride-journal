@@ -1,0 +1,170 @@
+/* Paper, ink and controls shared by the inner journal pages. */
+.journal-pages {
+  --color-stone-50: #fff9ed;
+  --color-stone-100: #f3e9d6;
+  --color-stone-200: #ded1b9;
+  --color-stone-300: #cbbda3;
+  --color-stone-500: #695f4f;
+  --color-stone-700: #393c30;
+  --color-stone-900: #1e3221;
+  --color-stone-950: #102917;
+  --color-teal-50: #f0f4e5;
+  --color-teal-100: #dce8ce;
+  --color-teal-200: #bad0ac;
+  --color-teal-300: #89a982;
+  --color-teal-700: #386341;
+  --color-teal-800: #2b5433;
+  --color-teal-900: #21452a;
+  --color-teal-950: #102917;
+}
+.journal-pages main { padding-top: clamp(.9rem, 2vw, 1.6rem); }
+.journal-pages main > .grid { grid-template-columns: minmax(0,1fr); row-gap: 1.4rem; }
+.journal-pages .surface-panel, .journal-pages .surface-muted, .journal-pages .surface-ink {
+  border-radius: 10px;
+  border-color: #d9caaf;
+  box-shadow: 0 2px 0 #4c34100b;
+}
+.journal-pages .surface-panel { background-color: #fff9ed; }
+.journal-pages .surface-muted { background-color: #eee3cf; }
+.journal-pages .surface-ink {
+  background: linear-gradient(110deg,#102917fa,#16351eeb), url('./assets/rider/contours.webp') center / cover;
+  border-color: var(--pine);
+  overflow-wrap: anywhere;
+}
+.journal-pages .surface-ink :is(dt, label, p:not(.metric-number), .stat-block dd > span + span) { color: #f2e5ca; }
+.journal-pages .stat-block::before { background: var(--rust); height: 3px; }
+.journal-pages .surface-ink .stat-block::before { background: #ff963f; }
+.journal-pages .metric-number, .journal-pages .font-serif {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.journal-pages .stat-block .metric-number { font-size: clamp(1.75rem, 2.2vw, 2.25rem); }
+.journal-pages :is(.font-serif, h2, .journal-button, .trip-tabs a) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.journal-pages .journal-section { align-items: center; padding-bottom: .65rem; }
+.journal-pages .journal-section h2 { font-size: clamp(1.6rem, 2.3vw, 2rem); }
+.journal-pages .journal-section h2::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: .74em;
+  margin: 0 .52em 0 .1em;
+  background: var(--rust);
+  box-shadow: 7px 0 #e89239;
+  transform: skew(-15deg);
+}
+.journal-pages .journal-button { font-size: 1.06rem; letter-spacing: .025em; line-height: 1.2; }
+.journal-pages .journal-primary { background: #a53c0c; border-color: #a53c0c; }
+.journal-pages .journal-primary:hover { background: #863108; }
+.journal-pages .journal-outline { background: #fffaf0; border-color: #b8ad96; }
+.journal-pages .journal-outline:hover { background: #e7eedc; border-color: #68815d; }
+.journal-pages .journal-field { border-radius: 6px; }
+.journal-pages .journal-field::placeholder { color: #766d61; }
+.journal-pages .journal-field:focus { box-shadow: 0 0 0 3px #42623426; }
+.journal-pages input:is([type="range"], [type="checkbox"]), .journal-pages progress { accent-color: #a53c0c; }
+.journal-pages .journal-empty {
+  background: linear-gradient(100deg,#fff9ede8,#fff9edf7 46%,#fff9edd9), url('./assets/rider/contours.webp') center / cover;
+}
+.journal-pages .empty-state-title { font-size: 1.95rem; line-height: 1.1; }
+
+/* Keep the subject visible on the right. The shade also protects text over personal photos. */
+.journal-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.15rem;
+  min-height: clamp(11rem, 17vw, 17rem);
+  padding: clamp(1.35rem, 2.6vw, 2.6rem);
+  border-radius: 12px;
+  background: var(--pine);
+  color: #fff6e2;
+  box-shadow: 0 3px 6px #2f200d20;
+  overflow: hidden;
+}
+.journal-scene, .journal-cover::after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% center;
+}
+.journal-scene[src^="data:"] { object-position: center; }
+.journal-cover::after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #08190ef5, #08190ec4 42%, #08190ea8 55%, #08190e05 81%);
+}
+.journal-heading { width: min(58%, 42rem); overflow-wrap: anywhere; }
+.journal-heading > p { display: flex; align-items: center; gap: 10px; font: 700 1rem/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .14em; }
+.journal-heading > p::before { content: ""; height: 3px; width: 2rem; background: #ff872b; }
+.journal-heading h1 {
+  margin-top: .65rem;
+  font: 700 clamp(2.7rem, 4.5vw, 4.65rem)/.96 var(--font-display);
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.journal-actions .journal-button:focus-visible { outline-color: #ffb460; }
+.journal-actions .journal-button { border-color: #ffecd670; }
+.journal-theater .journal-cover { min-height: 0; padding: .8rem 1rem; flex-flow: row wrap; align-items: center; justify-content: space-between; }
+.journal-theater .journal-heading h1 { font-size: 1.7rem; margin-top: .25rem; }
+.ride-endpoints label::before {
+  display: inline-block;
+  content: "";
+  width: .7rem;
+  height: .7rem;
+  border: 3px solid #39623e;
+  border-radius: 50%;
+  margin-right: .5rem;
+}
+.ride-endpoints > div:last-child label::before { border-color: var(--rust); }
+.ride-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.45rem;
+  height: 3.45rem;
+  color: #ffce83;
+  background: var(--pine);
+  border-radius: 50%;
+  border: 2px solid #d99a49;
+  outline: 1px dashed #ffd99c;
+  outline-offset: -6px;
+}
+.trip-tabs { background: var(--pine); border-radius: 7px; padding-inline: .4rem; scrollbar-color: #d9b477 var(--pine); scrollbar-width: thin; }
+.trip-tabs a { padding: .75rem; color: var(--paper); font-size: 1.12rem; letter-spacing: .02em; }
+.trip-tabs a:hover, .trip-tabs a[aria-current] { background: #344d32; box-shadow: inset 0 -3px #ff872b; }
+.trip-tabs a:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+.journal-pages .leaflet-container { background: #eee5ce; border-radius: 6px; }
+.journal-pages .leaflet-control-zoom a { color: var(--pine); background: #fff6df; }
+.journal-pages .leaflet-tile-pane { filter: sepia(.42) saturate(.92) contrast(.94); }
+.journal-pages .leaflet-control-attribution a { color: #21452a; }
+.journal-entry {
+  grid-template-columns: minmax(0, 26rem);
+  background: linear-gradient(#08190e8a,#08190ee0), url('./assets/rider/ghats.webp') 75% center / cover;
+  color: #fff6e2;
+}
+.journal-entry h1 { font-family: var(--font-display); text-transform: uppercase; }
+@media (max-width: 639px) {
+  .journal-pages main > .grid { row-gap: 1rem; }
+  .journal-cover { min-height: 13rem; justify-content: flex-end; gap: .85rem; padding: 4rem 1.1rem 1.15rem; }
+  .journal-cover::after { background: linear-gradient(0deg,#07170df7,#07170dbd calc(100% - 4rem),#07170d0a); }
+  .journal-heading { width: 100%; }
+  .journal-heading h1 { font-size: clamp(2.15rem,9.7vw,3rem); margin-top: .4rem; }
+  .journal-heading > p { font-size: .9rem; text-shadow: 0 1px 3px #000; }
+  .journal-actions .journal-button { padding-inline: .7rem; }
+  .trip-detail .journal-actions { gap: 6px; width: 100%; }
+  .trip-detail .journal-actions .journal-button { font-size: .98rem; flex: auto; padding-inline: .4rem; }
+  .trip-detail .journal-actions svg { display: none; }
+  .journal-theater .journal-cover::after { background: #07170dc9; }
+}

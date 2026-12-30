@@ -59,7 +59,7 @@ export function GaragePage() {
 
   return (
     <div className="garage-page grid gap-8 md:gap-10">
-      <PageHeader
+      <PageHeader scene="workshop"
         eyebrow="Garage"
         title="Motorcycle Dossier"
         description="Your bikes, their mileage and the next service."

@@ -84,13 +84,13 @@ export function FuelPage() {
 
   return (
     <div className="grid gap-8 md:gap-10">
-      <PageHeader eyebrow="Garage / Fuel" title="Fuel Journal" description="Record what actually happened at the pump. MyRide derives mileage from odometer movement and fuel added—there is no mileage field to maintain." actions={<ButtonLink to="/garage" variant="outline">Back to garage</ButtonLink>} />
+      <PageHeader scene="fuel" eyebrow="Garage / Fuel" title="Fuel Journal" description="Track fill-ups, mileage and range for each bike." actions={<ButtonLink to="/garage" variant="outline">Back to garage</ButtonLink>} />
 
       {motorcycles.length ? <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="surface-ink p-6 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div><p className="text-[11px] font-bold uppercase tracking-[0.15em] text-teal-100/60">Current fuel record</p><h2 className="font-serif mt-2 text-3xl text-white sm:text-4xl">{selectedMotorcycle?.nickname || (selectedMotorcycle ? `${selectedMotorcycle.manufacturer} ${selectedMotorcycle.model}` : 'Select motorcycle')}</h2></div>
-            <div className="min-w-[13rem]"><Field label="Motorcycle"><Select value={selectedMotorcycleId} onChange={(event) => selectMotorcycle(event.target.value)}><option value="">Select a motorcycle</option>{motorcycles.map((bike) => <option key={bike.id} value={bike.id}>{bike.nickname || `${bike.manufacturer} ${bike.model}`}</option>)}</Select></Field></div>
+            <div className="w-60 max-w-full"><Field label="Motorcycle"><Select value={selectedMotorcycleId} onChange={(event) => selectMotorcycle(event.target.value)}><option value="">Select a motorcycle</option>{motorcycles.map((bike) => <option key={bike.id} value={bike.id}>{bike.nickname || `${bike.manufacturer} ${bike.model}`}</option>)}</Select></Field></div>
           </div>
           <dl className="mt-8 grid gap-5 sm:grid-cols-3">
             <div><dt className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/60">Recent mileage</dt><dd className="metric-number mt-2 text-3xl font-semibold text-white">{formatMileage(analytics.recentAverageMileage)}</dd><p className="mt-1 text-xs text-teal-50/55">{analytics.verifiedIntervals} verified intervals</p></div>

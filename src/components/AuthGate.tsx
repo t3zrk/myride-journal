@@ -49,9 +49,9 @@ export function AuthGate({ children }: PropsWithChildren) {
   }, [queryClient])
 
   if (!supabase) return children
-  if (session === undefined) return <div className="grid min-h-svh place-items-center bg-stone-50 text-stone-700">Opening MyRide...</div>
-  if (wrongUser) return <main className="mx-auto grid min-h-svh max-w-md place-content-center gap-4 px-5"><h1 className="font-serif text-4xl">Different account</h1><p>This device already has a journal linked to another account. Sign in with that account to protect the local records.</p><Button onClick={() => void supabase?.auth.signOut()}>Sign out</Button></main>
-  if (session && readyUserId !== userId) return <div className="grid min-h-svh place-items-center bg-stone-50 text-stone-700">Opening your journal...</div>
+  if (session === undefined) return <div className="grid min-h-svh place-items-center journal-entry">Opening MyRide...</div>
+  if (wrongUser) return <main className="journal-entry journal-pages grid min-h-svh place-content-center gap-4 px-5"><h1 className="font-serif text-4xl">Different account</h1><p>This device already has a journal linked to another account. Sign in with that account to protect the local records.</p><Button onClick={() => void supabase?.auth.signOut()}>Sign out</Button></main>
+  if (session && readyUserId !== userId) return <div className="grid min-h-svh place-items-center journal-entry">Opening your journal...</div>
   if (session) return children
 
   async function submit(event: FormEvent) {
@@ -63,5 +63,5 @@ export function AuthGate({ children }: PropsWithChildren) {
     else if (mode === 'sign-up' && !result.data.session) setMessage('Check your email to confirm the account, then sign in.')
   }
 
-  return <main className="mx-auto grid min-h-svh max-w-md place-content-center gap-5 px-5 py-10"><div><p className="font-journal text-5xl text-teal-900">MyRide</p><h1 className="mt-6 text-3xl font-semibold">{mode === 'sign-in' ? 'Sign in to your journal' : 'Create your account'}</h1></div><form onSubmit={submit} className="surface-panel grid gap-4 p-5"><Field label="Email"><Input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></Field><Field label="Password"><Input required type="password" minLength={6} autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} /></Field>{message ? <p role="status" className="text-sm text-teal-900">{message}</p> : null}<Button type="submit">{mode === 'sign-in' ? 'Sign in' : 'Create account'}</Button></form><Button variant="ghost" onClick={() => { setMode(mode === 'sign-in' ? 'sign-up' : 'sign-in'); setMessage('') }}>{mode === 'sign-in' ? 'Create an account' : 'Already have an account? Sign in'}</Button></main>
+  return <main className="journal-entry journal-pages grid min-h-svh place-content-center gap-5 px-5 py-10"><div><p className="font-display text-6xl uppercase italic">MyRide</p><h1 className="mt-3 text-3xl font-semibold">{mode === 'sign-in' ? 'Sign in to your journal' : 'Create your account'}</h1></div><form onSubmit={submit} className="surface-panel grid gap-4 p-5"><Field label="Email"><Input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></Field><Field label="Password"><Input required type="password" minLength={6} autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} /></Field>{message ? <p role="status" className="text-sm text-teal-900">{message}</p> : null}<Button type="submit">{mode === 'sign-in' ? 'Sign in' : 'Create account'}</Button></form><Button variant="outline" onClick={() => { setMode(mode === 'sign-in' ? 'sign-up' : 'sign-in'); setMessage('') }}>{mode === 'sign-in' ? 'Create an account' : 'Already have an account? Sign in'}</Button></main>
 }

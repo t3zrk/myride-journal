@@ -44,7 +44,7 @@ export function AppShell({ children }: PropsWithChildren) {
   const setSidebarOpen = useUiStore((state) => state.setSidebarOpen)
 
   return (
-    <div className={cn('rider-app min-h-svh text-stone-950', pathname === '/' && 'rider-home')}>
+    <div className={cn('rider-app min-h-svh text-stone-950', pathname === '/' ? 'rider-home' : 'journal-pages')}>
       <aside
         className={cn(
           'rider-sidebar fixed inset-y-0 left-0 z-40 flex w-[15rem] flex-col overflow-y-auto border-r border-white/10 px-4 py-7 text-white shadow-2xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none',

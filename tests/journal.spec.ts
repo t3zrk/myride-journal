@@ -163,6 +163,7 @@ test('empty journal and isolated motorcycle, trip, fuel, and expense records', a
   await openTripTab('Photos')
   await page.locator('input[type="file"]').setInputFiles({ name: 'ride.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l7sAAAAASUVORK5CYII=', 'base64') })
   await expect(page.getByAltText('Trip photo')).toBeVisible()
+  await expect(page.locator('.journal-scene')).toHaveAttribute('src', /^data:image\//)
   await page.getByLabel('Linked event').selectOption({ index: 1 })
   await page.getByRole('button', { name: 'Place on map' }).click()
   await expect(page.getByRole('heading', { name: 'Place photo on map' })).toBeVisible()

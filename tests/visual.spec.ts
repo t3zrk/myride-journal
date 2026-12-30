@@ -21,6 +21,7 @@ test('primary pages render without horizontal overflow at four responsive widths
     for (const [name, path, heading] of pages) {
       await page.goto(path)
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+      if (name !== 'dashboard') await page.locator('.journal-scene').evaluate((image: HTMLImageElement) => image.decode())
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
       const nestedInteractive = await page.locator('a button, button a').count()
       await page.screenshot({ path: `test-results/${name}-${viewport.name}.png`, fullPage: true })

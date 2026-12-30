@@ -142,9 +142,8 @@ export function MotorcycleDetailPage() {
   return (
     <div className="grid gap-6 md:gap-8">
       <section>
-        <PageHeader eyebrow="Motorcycle dossier" title={motorcycle.nickname || `${motorcycle.manufacturer} ${motorcycle.model}`} description={`${motorcycle.year || ''} ${motorcycle.registration || ''}`.trim()} actions={<><Button variant="outline" onClick={() => { setBikeError(''); setEditingMotorcycle((value) => !value) }}><Pencil size={17} /> Edit</Button><Button variant="destructive" onClick={deleteMotorcycle}><Trash2 size={17} /> Delete</Button></>} />
-        {motorcycle.photoDataUrl ? <img src={motorcycle.photoDataUrl} alt={`${motorcycle.manufacturer} ${motorcycle.model}`} className="mt-5 max-h-80 w-full rounded-md object-cover" /> : null}
-        <dl className="surface-panel mt-5 grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-5">
+        <PageHeader scene="workshop" photo={motorcycle.photoDataUrl} photoAlt={`${motorcycle.manufacturer} ${motorcycle.model}`} eyebrow="Motorcycle dossier" title={motorcycle.nickname || `${motorcycle.manufacturer} ${motorcycle.model}`} description={`${motorcycle.year || ''} ${motorcycle.registration || ''}`.trim()} actions={<><Button variant="outline" onClick={() => { setBikeError(''); setEditingMotorcycle((value) => !value) }}><Pencil size={17} /> Edit</Button><Button variant="destructive" onClick={deleteMotorcycle}><Trash2 size={17} /> Delete</Button></>} />
+        <dl className="surface-panel mt-5 grid grid-cols-2 gap-5 p-5 md:grid-cols-3 xl:grid-cols-6">
           <Stat label="Odometer" value={formatKm(currentOdometer)} />
           <Stat label="Current mileage" value={formatMileage(analytics.recentAverageMileage)} />
           <Stat label="Lifetime mileage" value={formatMileage(analytics.averageMileage)} />

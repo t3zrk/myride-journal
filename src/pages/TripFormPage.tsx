@@ -143,13 +143,13 @@ export function TripFormPage() {
 
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
-      <PageHeader eyebrow={editing ? 'Edit trip' : 'Create trip'} title={editing ? 'Edit Journey Details' : 'Record a New Journey'} />
+      <PageHeader scene="compass" eyebrow={editing ? 'Edit trip' : 'Create trip'} title={editing ? 'Edit Journey Details' : 'Record a New Journey'} />
 
       <form onSubmit={onSubmit} className="surface-panel grid gap-5 p-5 md:p-6">
         <Field label="Trip name">
           <Input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
         </Field>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="ride-endpoints grid gap-5 md:grid-cols-2">
           <LocationSearchField label="Start location" searchLabel="Find origin" value={form.origin} onChange={(value) => setForm((current) => ({ ...current, origin: value, originLatitude: '', originLongitude: '' }))} onSelect={(location) => setForm((current) => ({ ...current, origin: location.label, originLatitude: String(location.latitude), originLongitude: String(location.longitude) }))} />
           <LocationSearchField label="Destination" searchLabel="Find arrival" value={form.destination} onChange={(value) => setForm((current) => ({ ...current, destination: value, destinationLatitude: '', destinationLongitude: '' }))} onSelect={(location) => setForm((current) => ({ ...current, destination: location.label, destinationLatitude: String(location.latitude), destinationLongitude: String(location.longitude) }))} />
         </div>

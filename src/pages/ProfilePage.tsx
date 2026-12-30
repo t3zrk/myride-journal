@@ -170,12 +170,12 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto grid max-w-4xl gap-6 md:gap-8">
-      <PageHeader eyebrow="Profile" title="Rider Profile" />
+      <PageHeader scene="rider" eyebrow="Profile" title="Rider Profile" description={[profile?.name, profile?.homeBase, profile?.ridingStyle].filter(Boolean).join(' · ')} />
 
       <form onSubmit={save} className="surface-panel grid gap-3 p-5 md:p-6">
         <Section title="Identity">
           <div className="grid gap-4">
-            {profile?.photoDataUrl ? <img src={profile.photoDataUrl} alt="Rider profile" className="size-28 rounded-md object-cover" /> : null}
+            {profile?.photoDataUrl ? <img src={profile.photoDataUrl} alt="Rider profile" className="size-28 rounded-full border-4 border-white object-cover shadow-md outline-2 outline-amber-700" /> : null}
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="Name"><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
               <Field label="Home base"><Input value={form.homeBase} onChange={(e) => setForm({ ...form, homeBase: e.target.value })} /></Field>

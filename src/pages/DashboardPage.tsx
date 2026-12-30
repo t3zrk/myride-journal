@@ -40,6 +40,7 @@ export function DashboardPage() {
   const activeTrip = data.trips.find((trip) => trip.status === 'Active')
   const recentTrip = activeTrip ?? [...data.trips].filter((trip) => trip.status === 'Completed').sort((a, b) => b.startDate.localeCompare(a.startDate))[0]
   const activeMotorcycle = data.motorcycles.find((motorcycle) => motorcycle.active)
+  const needsActivation = !activeMotorcycle && data.motorcycles.length > 0
   const activeFuel = activeMotorcycle ? data.fuelLogs.filter((log) => log.motorcycleId === activeMotorcycle.id) : []
   const activeMaintenance = activeMotorcycle ? data.maintenance.filter((item) => item.motorcycleId === activeMotorcycle.id) : []
   const activeAnalytics = activeMotorcycle ? fuelAnalytics(activeFuel) : undefined
@@ -146,7 +147,7 @@ export function DashboardPage() {
           <div className="rider-garage-head flex items-start justify-between gap-3">
             <div>
               <p className="rider-eyebrow">Your riding companion</p>
-              <h2 className="mt-2 text-stone-950">{activeMotorcycle ? activeMotorcycle.nickname || `${activeMotorcycle.manufacturer} ${activeMotorcycle.model}` : 'Make it your garage.'}</h2>
+              <h2 className="mt-2 text-stone-950">{activeMotorcycle ? activeMotorcycle.nickname || `${activeMotorcycle.manufacturer} ${activeMotorcycle.model}` : needsActivation ? 'No active motorcycle' : 'Make it your garage.'}</h2>
             </div>
             {activeMotorcycle ? <span className={`rider-status ${readinessTone}`}>{readinessLabel}</span> : null}
           </div>
@@ -161,7 +162,10 @@ export function DashboardPage() {
               <Stat label="Service status" value={serviceHealth} detail={lastService ? `Last at ${formatKm(lastService.odometerKm)}` : 'No service baseline'} />
             </dl>
             <div className="rider-garage-link mt-auto pt-4"><ButtonLink to={`/garage/${activeMotorcycle.id}`} variant="ghost" className="px-0 text-teal-900 hover:bg-transparent">Open motorcycle dossier <ArrowUpRight size={15} /></ButtonLink></div>
-          </> : <div className="rider-bike-stats text-sm leading-6 text-stone-600"><p>Every bike has a story. Add yours to start keeping its miles, fuel fills and service history together.</p><ButtonLink to="/garage" variant="outline" className="mt-5">Open garage <ArrowUpRight size={15} /></ButtonLink></div>}
+          </> : <div className="rider-bike-stats text-sm leading-6 text-stone-600">
+            <p>{needsActivation ? 'Choose a bike in your garage and select “Set active” to see its mileage, range and service history here.' : 'Every bike has a story. Add yours to start keeping its miles, fuel fills and service history together.'}</p>
+            <ButtonLink to="/garage" variant="outline" className="mt-5">Open garage <ArrowUpRight size={15} /></ButtonLink>
+          </div>}
         </aside>
       </section>
 

@@ -170,7 +170,7 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto grid max-w-4xl gap-6 md:gap-8">
-      <PageHeader scene="rider" eyebrow="Profile" title="Rider Profile" description={[profile?.name, profile?.homeBase, profile?.ridingStyle].filter(Boolean).join(' · ')} />
+      <PageHeader scene="kit" eyebrow="Profile" title="Rider Profile" description={[profile?.name, profile?.homeBase, profile?.ridingStyle].filter(Boolean).join(' · ')} />
 
       <form onSubmit={save} className="surface-panel grid gap-3 p-5 md:p-6">
         <Section title="Identity">

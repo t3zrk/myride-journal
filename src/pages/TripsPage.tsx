@@ -39,7 +39,7 @@ export function TripsPage() {
 
   return (
     <div className="grid gap-8 md:gap-10">
-      <PageHeader scene="switchbacks"
+      <PageHeader scene="road"
         eyebrow="Trips"
         title="Journey Archive"
         description="Revisit a ride or plan your next route."

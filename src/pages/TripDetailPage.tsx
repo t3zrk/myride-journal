@@ -472,23 +472,39 @@ export function TripDetailPage() {
 
   return (
     <div className="trip-detail grid gap-6 md:gap-8">
-      <section>
+      <section className={tab === 'overview' ? 'trip-overview' : undefined}>
         <PageHeader
-          scene="ghats"
+          scene="road"
           eyebrow={trip.status}
           title={trip.title}
           photo={tripCover(photos)}
           description={<><p>{trip.origin.label} to {trip.destination.label}</p><p>{formatDate(trip.startDate, true)}{trip.endDate ? ` to ${formatDate(trip.endDate, true)}` : ''}</p></>}
           actions={<>
             <ButtonLink to={`/trips/${trip.id}/edit`} variant="outline"><Pencil size={17} /> Edit trip</ButtonLink>
-            <ButtonLink to={`/trips/${trip.id}/replay`} variant="outline">Replay</ButtonLink>
             <Button variant="outline" onClick={() => void exportTrip(trip.id)}><Download size={17} /> Export</Button>
             <ExternalButtonLink href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destinationQuery)}`} target="_blank" rel="noreferrer" variant="outline"><Navigation size={17} /> Open in Google Maps</ExternalButtonLink>
             <Button variant="destructive" onClick={deleteTrip}><Trash2 size={17} /> Delete</Button>
           </>}
         />
+        {tab === 'overview' || tab === 'gps' ? <Section title="Route" className="trip-route">
+          {mapPositions.length > 0 ? (
+            <div className="overflow-hidden rounded-md border border-stone-200">
+              <MapContainer center={mapPositions[0]} zoom={12} className="h-[215px] md:h-[360px] w-full">
+                <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                <Polyline positions={mapPositions} pathOptions={{ color: 'var(--paper)', weight: 8 }} />
+                <Polyline positions={mapPositions} pathOptions={{ color: 'var(--route)', weight: 5 }} />
+                <FitRouteBounds positions={mapPositions} />
+              </MapContainer>
+            </div>
+          ) : (
+            <EmptyState title="NO GPS POINTS">
+              <p>Record location checkpoints during a ride to build the route. Coordinates are never fabricated.</p>
+            </EmptyState>
+          )}
+        </Section> : null}
+
         {message ? <p role="status" className="mt-4 rounded-md border border-teal-100 bg-teal-50 px-4 py-3 text-sm text-teal-900">{message}</p> : null}
-        <dl className="surface-panel mt-5 grid grid-cols-2 gap-5 p-5 md:grid-cols-3 xl:grid-cols-6">
+        <dl className="trip-stats surface-panel mt-5 grid grid-cols-2 gap-5 p-5 md:grid-cols-3 xl:grid-cols-6">
           <Stat label="Motorcycle" value={motorcycle?.nickname || motorcycle?.model || 'Unassigned'} />
           <Stat label="GPS distance" value={formatKm(routeDistance || trip.distanceKm)} />
           <Stat label="Duration" value={formatDuration(trip.durationMinutes)} />
@@ -496,6 +512,9 @@ export function TripDetailPage() {
           <Stat label="Fuel fills" value={`${fuelLogs.length}`} />
           <Stat label="Recorded cost" value={formatMoney(tripCost.total)} detail="Fuel fills and expense entries included" />
         </dl>
+        {tab === 'overview' && mapPositions.length > 1 && (
+          <ButtonLink className="trip-replay" to={`/trips/${trip.id}/replay`}>Replay ride</ButtonLink>
+        )}
       </section>
 
       <nav aria-label="Trip sections" className="trip-tabs sticky top-16 z-10 -mt-2 min-w-0 overflow-x-auto">
@@ -505,9 +524,28 @@ export function TripDetailPage() {
         </div>
       </nav>
 
-      {tab === 'overview' ? <Section title="Journey at a Glance"><dl className="grid grid-cols-2 gap-5 lg:grid-cols-4"><Stat label="Fuel used" value={formatFuelVolume(fuelLogs.reduce((sum, log) => sum + log.litres, 0))} /><Stat label="Trip cost" value={formatMoney(tripCost.total)} /><Stat label="Photos" value={`${photos.length}`} /><Stat label="Weather snapshots" value={`${weather.length}`} /></dl>{trip.notes ? <p className="mt-5 whitespace-pre-wrap border-t border-stone-200 pt-4 text-stone-700">{trip.notes}</p> : null}</Section> : null}
+      {tab === 'overview' && journalEntries.length > 0 && (
+        <Section title="Ride journal" action={<Link to="?tab=journal" className="text-teal-900">Full timeline →</Link>}>
+          <ol className="trip-timeline">
+            {journalEntries.slice(-5).map((item) => {
+              const photo = item.kind === 'photo' ? photos.find(p => p.id === item.id) : undefined
+              return (
+                <li key={item.id} className="flex gap-4">
+                  <time dateTime={item.at} title={formatDate(item.at, true)} className="text-sm text-stone-600">
+                    {new Date(item.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
+                  </time>
+                  <div className="min-w-0 wrap-anywhere">
+                    <p className="font-serif text-xl">{item.kind === 'trip' ? item.detail : item.title}</p>
+                    {photo && <img src={photo.thumbnailDataUrl || photo.dataUrl} alt={photo.caption || ''} loading="lazy" />}
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </Section>
+      )}
 
-      {tab === 'overview' && events.length ? <Section title="Key Events"><ol className="grid gap-2">{events.slice(-5).map((item) => <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 py-2"><span className="font-semibold">{item.title}</span><span className="text-sm text-stone-600">{formatDate(item.timestamp, true)}{item.locationName ? ` | ${item.locationName}` : ''}</span></li>)}</ol></Section> : null}
+      {tab === 'overview' ? <Section title="Journey at a Glance"><dl className="grid grid-cols-2 gap-5 lg:grid-cols-4"><Stat label="Fuel used" value={formatFuelVolume(fuelLogs.reduce((sum, log) => sum + log.litres, 0))} /><Stat label="Trip cost" value={formatMoney(tripCost.total)} /><Stat label="Photos" value={`${photos.length}`} /><Stat label="Weather snapshots" value={`${weather.length}`} /></dl>{trip.notes ? <p className="mt-5 whitespace-pre-wrap border-t border-stone-200 pt-4 text-stone-700">{trip.notes}</p> : null}</Section> : null}
 
       {tab === 'overview' && (trip.status === 'Planned' || trip.status === 'Active') ? <Section title="Active Trip Controls">
         <div className="flex flex-wrap gap-3">
@@ -532,24 +570,7 @@ export function TripDetailPage() {
 
       {tab === 'readiness' ? <Section title="Readiness"><ReadinessChecklist tripId={trip.id} motorcycleId={trip.motorcycleId} /></Section> : null}
 
-      {tab === 'overview' || tab === 'gps' ? <Section title="Route">
-        {mapPositions.length > 0 ? (
-          <div className="overflow-hidden rounded-md border border-stone-200">
-            <MapContainer center={mapPositions[0]} zoom={12} className="h-[360px] w-full">
-              <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-              <Polyline positions={mapPositions} pathOptions={{ color: '#fff3da', weight: 8 }} />
-              <Polyline positions={mapPositions} pathOptions={{ color: '#b0440f', weight: 5 }} />
-              <FitRouteBounds positions={mapPositions} />
-            </MapContainer>
-          </div>
-        ) : (
-          <EmptyState title="NO GPS POINTS">
-            <p>Record location checkpoints during a ride to build the route. Coordinates are never fabricated.</p>
-          </EmptyState>
-        )}
-      </Section> : null}
-
-      {tab === 'gps' && elevation.length > 1 ? <Section title="Elevation Profile"><div className="h-56 w-full" role="img" aria-label={`Recorded elevation from ${Math.min(...elevation.map((point) => point.metres))} to ${Math.max(...elevation.map((point) => point.metres))} metres`}><ResponsiveContainer width="100%" height="100%"><AreaChart data={elevation}><CartesianGrid strokeDasharray="3 3" stroke="#E7E5E4" /><XAxis dataKey="time" hide /><YAxis unit=" m" width={60} /><Tooltip formatter={(value) => `${value} m`} /><Area dataKey="metres" type="monotone" stroke="#b0440f" fill="#f7d7ad" strokeWidth={2} /></AreaChart></ResponsiveContainer></div><p className="mt-2 text-sm text-stone-600">Only GPS points with recorded altitude are included.</p></Section> : null}
+      {tab === 'gps' && elevation.length > 1 ? <Section title="Elevation Profile"><div className="h-56 w-full" role="img" aria-label={`Recorded elevation from ${Math.min(...elevation.map((point) => point.metres))} to ${Math.max(...elevation.map((point) => point.metres))} metres`}><ResponsiveContainer width="100%" height="100%"><AreaChart data={elevation}><CartesianGrid strokeDasharray="3 3" stroke="var(--line)" /><XAxis dataKey="time" hide /><YAxis unit=" m" width={60} /><Tooltip formatter={(value) => `${value} m`} /><Area dataKey="metres" type="monotone" stroke="var(--route)" fill="var(--color-teal-100)" strokeWidth={2} /></AreaChart></ResponsiveContainer></div><p className="mt-2 text-sm text-stone-600">Only GPS points with recorded altitude are included.</p></Section> : null}
 
       {(tab === 'fuel' || tab === 'expenses') ? <section className="grid gap-6">
         {tab === 'fuel' ? <Section title={editingFuelId ? 'Edit Fuel Fill' : 'Log Fuel'}>
@@ -598,7 +619,7 @@ export function TripDetailPage() {
       </Section> : null}
 
       {tab === 'journal' ? <Section title="Timeline">
-        <div className="grid gap-3">
+        <div className="trip-timeline grid gap-3">
           {journalEntries.map((item) => (
             <article key={item.id} className="surface-panel p-4 transition hover:border-stone-300 hover:shadow-sm">
               <p className="text-xs font-semibold uppercase text-teal-900">{item.kind} | {formatDate(item.at, true)}</p>

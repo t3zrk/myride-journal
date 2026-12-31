@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Pencil, Trash2 } from 'lucide-react'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -50,6 +50,11 @@ export function MotorcycleDetailPage() {
     window.addEventListener('myride:synced', refreshFromStore)
     return () => { cancelled = true; window.removeEventListener('myride:synced', refreshFromStore) }
   }, [motorcycleId, editingMotorcycle])
+
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash === '#service' && loadedMotorcycleId === motorcycleId) document.getElementById('service')?.focus()
+  }, [hash, loadedMotorcycleId, motorcycleId])
 
   if (motorcycleId && loadedMotorcycleId !== motorcycleId) return <div className="h-52 animate-pulse rounded-md bg-stone-200" aria-label="Loading motorcycle" />
 
@@ -142,7 +147,7 @@ export function MotorcycleDetailPage() {
   return (
     <div className="grid gap-6 md:gap-8">
       <section>
-        <PageHeader scene="workshop" photo={motorcycle.photoDataUrl} photoAlt={`${motorcycle.manufacturer} ${motorcycle.model}`} eyebrow="Motorcycle dossier" title={motorcycle.nickname || `${motorcycle.manufacturer} ${motorcycle.model}`} description={`${motorcycle.year || ''} ${motorcycle.registration || ''}`.trim()} actions={<><Button variant="outline" onClick={() => { setBikeError(''); setEditingMotorcycle((value) => !value) }}><Pencil size={17} /> Edit</Button><Button variant="destructive" onClick={deleteMotorcycle}><Trash2 size={17} /> Delete</Button></>} />
+        <PageHeader scene="bike" photo={motorcycle.photoDataUrl} photoAlt={`${motorcycle.manufacturer} ${motorcycle.model}`} eyebrow="Motorcycle dossier" title={motorcycle.nickname || `${motorcycle.manufacturer} ${motorcycle.model}`} description={`${motorcycle.year || ''} ${motorcycle.registration || ''}`.trim()} actions={<><Button variant="outline" onClick={() => { setBikeError(''); setEditingMotorcycle((value) => !value) }}><Pencil size={17} /> Edit</Button><Button variant="destructive" onClick={deleteMotorcycle}><Trash2 size={17} /> Delete</Button></>} />
         <dl className="surface-panel mt-5 grid grid-cols-2 gap-5 p-5 md:grid-cols-3 xl:grid-cols-6">
           <Stat label="Odometer" value={formatKm(currentOdometer)} />
           <Stat label="Current mileage" value={formatMileage(analytics.recentAverageMileage)} />
@@ -185,7 +190,7 @@ export function MotorcycleDetailPage() {
       </Section>
 
       <Section title={editingMaintenanceId ? 'Edit Service' : 'Log Service'}>
-        <form onSubmit={addMaintenance} className="surface-panel grid gap-4 p-5 md:p-6">
+        <form id="service" tabIndex={-1} onSubmit={addMaintenance} className="surface-panel grid scroll-mt-32 gap-4 p-5 md:p-6">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <Field label="Date"><Input required type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></Field>
             <Field label="Service type"><Input required value={form.serviceType} onChange={(e) => setForm({ ...form, serviceType: e.target.value })} /></Field>

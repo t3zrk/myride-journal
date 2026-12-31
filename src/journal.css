@@ -1,170 +1,148 @@
-/* Paper, ink and controls shared by the inner journal pages. */
-.journal-pages {
-  --color-stone-50: #fff9ed;
-  --color-stone-100: #f3e9d6;
-  --color-stone-200: #ded1b9;
-  --color-stone-300: #cbbda3;
-  --color-stone-500: #695f4f;
-  --color-stone-700: #393c30;
-  --color-stone-900: #1e3221;
-  --color-stone-950: #102917;
-  --color-teal-50: #f0f4e5;
-  --color-teal-100: #dce8ce;
-  --color-teal-200: #bad0ac;
-  --color-teal-300: #89a982;
-  --color-teal-700: #386341;
-  --color-teal-800: #2b5433;
-  --color-teal-900: #21452a;
-  --color-teal-950: #102917;
-}
-.journal-pages main { padding-top: clamp(.9rem, 2vw, 1.6rem); }
-.journal-pages main > .grid { grid-template-columns: minmax(0,1fr); row-gap: 1.4rem; }
-.journal-pages .surface-panel, .journal-pages .surface-muted, .journal-pages .surface-ink {
-  border-radius: 10px;
-  border-color: #d9caaf;
-  box-shadow: 0 2px 0 #4c34100b;
-}
-.journal-pages .surface-panel { background-color: #fff9ed; }
-.journal-pages .surface-muted { background-color: #eee3cf; }
-.journal-pages .surface-ink {
-  background: linear-gradient(110deg,#102917fa,#16351eeb), url('./assets/rider/contours.webp') center / cover;
-  border-color: var(--pine);
-  overflow-wrap: anywhere;
-}
-.journal-pages .surface-ink :is(dt, label, p:not(.metric-number), .stat-block dd > span + span) { color: #f2e5ca; }
-.journal-pages .stat-block::before { background: var(--rust); height: 3px; }
-.journal-pages .surface-ink .stat-block::before { background: #ff963f; }
-.journal-pages .metric-number, .journal-pages .font-serif {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -.01em;
-  overflow-wrap: anywhere;
-}
-.journal-pages .stat-block .metric-number { font-size: clamp(1.75rem, 2.2vw, 2.25rem); }
-.journal-pages :is(.font-serif, h2, .journal-button, .trip-tabs a) {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-}
-.journal-pages .journal-section { align-items: center; padding-bottom: .65rem; }
-.journal-pages .journal-section h2 { font-size: clamp(1.6rem, 2.3vw, 2rem); }
-.journal-pages .journal-section h2::before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: .74em;
-  margin: 0 .52em 0 .1em;
-  background: var(--rust);
-  box-shadow: 7px 0 #e89239;
-  transform: skew(-15deg);
-}
-.journal-pages .journal-button { font-size: 1.06rem; letter-spacing: .025em; line-height: 1.2; }
-.journal-pages .journal-primary { background: #a53c0c; border-color: #a53c0c; }
-.journal-pages .journal-primary:hover { background: #863108; }
-.journal-pages .journal-outline { background: #fffaf0; border-color: #b8ad96; }
-.journal-pages .journal-outline:hover { background: #e7eedc; border-color: #68815d; }
-.journal-pages .journal-field { border-radius: 6px; }
-.journal-pages .journal-field::placeholder { color: #766d61; }
-.journal-pages .journal-field:focus { box-shadow: 0 0 0 3px #42623426; }
-.journal-pages input:is([type="range"], [type="checkbox"]), .journal-pages progress { accent-color: #a53c0c; }
-.journal-pages .journal-empty {
-  background: linear-gradient(100deg,#fff9ede8,#fff9edf7 46%,#fff9edd9), url('./assets/rider/contours.webp') center / cover;
-}
-.journal-pages .empty-state-title { font-size: 1.95rem; line-height: 1.1; }
+/* The same paper and ink palette follows the rider through forms and records. */
+.journal-pages { max-width: 95rem; padding-top: 1.25rem; }
+.journal-pages > .grid { grid-template-columns: minmax(0,1fr); row-gap: 1.5rem; }
+.journal-cover { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-content: center; gap: 1.1rem; min-height: clamp(12rem,17vw,18rem); border-bottom: 1px solid var(--line); padding-block: 1rem; }
+.journal-heading { overflow-wrap: anywhere; }
+.journal-heading h1 { margin-top: .6rem; }
+.journal-scene { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 78%; height: 100%; object-fit: fill; mask-image: linear-gradient(90deg,transparent 10%,#000 47%); }
+.journal-cover.has-photo .journal-scene { width: 46%; object-fit: cover; object-position: center; mask-image: none; top: 0; height: calc(100% - 1rem); border-radius: 6px; }
+.journal-actions { grid-column: 1; }
+.journal-section { align-items: center; }
+.journal-section h2 { font-size: clamp(1.65rem,2.2vw,2.3rem); }
+.journal-button { font: bold 1.04rem/1.2 var(--font-display); border-radius: 5px; box-shadow: none; }
+.journal-button:hover { transform: none; }
+.journal-field { background: var(--color-white); color: var(--ink); border-radius: 5px; box-shadow: none; font-weight: 400; }
+.journal-field:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.surface-panel,.surface-ink,.surface-muted { border-radius: 6px; border: 1px solid var(--color-stone-200); background: color-mix(in srgb,var(--color-white) 45%,var(--paper)); overflow-wrap: anywhere; }
+.surface-muted,.surface-ink { background: var(--soft); }
+.surface-ink { color: var(--ink); }
+.surface-ink :is(h2,h3,dd,dt,p,.metric-number) { color: var(--ink); }
+.surface-ink :is(dt,p:not(.metric-number)) { color: var(--muted); }
+.surface-ink .journal-field { background: var(--paper); }
+.journal-empty { background: transparent; border: 0; }
+.empty-state-title { text-transform: lowercase; font-size: 1.85rem; }
+.empty-state-title::first-letter { text-transform: uppercase; }
+.stat-block,.service-gauge { min-width: 0; overflow-wrap: anywhere; }
+.stat-block dt,.service-gauge dt { text-transform: none; font: 500 .925rem/1.2 var(--font-sans); color: var(--muted); letter-spacing: .01em; }
+.stat-block dd,.service-gauge dd { margin-top: .45rem; }
+.metric-number,.service-gauge dd { font-family: var(--font-display); font-style: italic; font-weight: 500; font-variant-numeric: lining-nums; letter-spacing: -.035em; line-height: 1.04; overflow-wrap: anywhere; }
+.metric-number small { font-size: .6em; letter-spacing: -.02em; }
+.service-gauge dd { font-size: 1.55rem; }
+.service-gauge progress { appearance: none; overflow: hidden; height: 4px; margin-top: .7rem; width: 100%; border: 0; border-radius: 2px; display: block; background: var(--color-stone-200); }
+.service-gauge progress::-webkit-progress-bar { background: var(--color-stone-200); }
+.service-gauge progress::-webkit-progress-value { background: var(--route); }
+.service-gauge progress::-moz-progress-bar { background: var(--route); }
+.garage-photo { min-height: 15rem; }
+.garage-photo .bike-art { position: absolute; inset: 0; height: 100%; object-fit: cover; width: 100%; object-position: 81% center; }
+.garage-welcome { line-height: 1.6; }
+.garage-welcome h2 { margin-bottom: .6rem; }
+.ride-badge { display: grid; place-items: center; width: 3.2rem; aspect-ratio: 1; flex-shrink: 0; border: 2px solid var(--accent); outline: 1px solid var(--accent); outline-offset: -5px; border-radius: 4px; color: var(--accent); transform: rotate(-4deg); }
+.ride-endpoints label::before { content: ""; display: inline-block; width: .7rem; height: .7rem; border: 2px solid var(--ink); border-radius: 50%; margin-right: .5rem; }
+.ride-endpoints > div:last-child label::before { border-color: var(--route); background: var(--route); }
+.trip-tabs { background: var(--paper); border-block: 1px solid var(--line); scrollbar-width: thin; }
+.trip-tabs a { padding: .85rem .7rem; font-weight: 550; border-bottom: 2px solid transparent; }
+.trip-tabs a[aria-current],.trip-tabs a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.trip-tabs a:focus-visible { outline-offset: -2px; }
+.trip-timeline { border-left: 1px dashed var(--line); margin-left: .55rem; padding-left: 1.35rem; }
+.trip-timeline > * { position: relative; border: none; border-bottom: 1px solid var(--line); background: transparent; border-radius: 0; padding: .6rem 0; }
+.trip-timeline > *::before { position: absolute; content: ""; top: 1rem; left: -1.72rem; width: .7rem; aspect-ratio: 1; border-radius: 50%; background: var(--route); box-shadow: 0 0 0 3px var(--paper); }
+.journal-theater { z-index: 1300; }
+.journal-theater .journal-cover { min-height: 0; display: flex; justify-content: space-between; flex-wrap: wrap; }
+.journal-theater h1 { font-size: 1.7rem; }
+.journal-theater .journal-scene { display: none; }
+.journal-entry { grid-template-columns: minmax(0,26rem); background: var(--paper) url('./assets/rider/ink-day.webp') 78% bottom / auto 32vh no-repeat; padding-bottom: 28vh; }
+[data-theme=dark] .journal-entry { background-image: url('./assets/rider/ink-night.webp'); }
+.journal-entry h1 { font-family: var(--font-display); }
+.journal-entry .font-display { color: var(--ink); font-weight: bold; font-style: italic; }
 
-/* Keep the subject visible on the right. The shade also protects text over personal photos. */
-.journal-cover {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1.15rem;
-  min-height: clamp(11rem, 17vw, 17rem);
-  padding: clamp(1.35rem, 2.6vw, 2.6rem);
-  border-radius: 12px;
-  background: var(--pine);
-  color: #fff6e2;
-  box-shadow: 0 3px 6px #2f200d20;
-  overflow: hidden;
+/* Filter map imagery only. Keep the route, pins and controls in full colour. */
+.leaflet-container { isolation: isolate; background: var(--soft); color: var(--ink); border-radius: 4px; }
+.leaflet-tile-pane,.route-demo .leaflet-image-layer { filter: var(--map-filter); }
+.leaflet-container .leaflet-control-attribution,.leaflet-container .leaflet-bar a,.route-fit,.route-caption,.leaflet-container .leaflet-popup-content-wrapper,.leaflet-popup-tip { background: var(--paper); color: var(--ink); }
+.leaflet-container .leaflet-bar a:hover { background: var(--soft); }
+.leaflet-container .leaflet-control-attribution a,.leaflet-container .leaflet-popup a { color: var(--accent); text-decoration: underline; }
+.route-panel { position: relative; min-height: clamp(16rem,19vw,21rem); isolation: isolate; overflow: hidden; }
+.route-panel .ride-map { position: absolute; inset: 0; }
+.route-fit,.route-caption { position: absolute; z-index: 800; left: 10px; border-radius: 4px; border: 1px solid var(--line); }
+.route-fit { width: 36px; height: 36px; display: grid; place-items: center; top: 90px; }
+.route-caption { bottom: 24px; font-size: .8rem; padding: .25rem .5rem; pointer-events: none; }
+.route-demo .route-caption { bottom: auto; top: 12px; left: 56px; }
+.ride-map .ride-pin { display: grid; place-items: center; color: var(--paper); background: var(--ink); border-radius: 50%; border: 2px solid var(--paper); }
+.ride-map .ride-pin.start,.ride-map .ride-pin.finish { border: 4px solid var(--route); background: var(--paper); box-shadow: 0 0 0 2px var(--paper); }
+.ride-map .ride-pin.finish { background: var(--route); }
+.ride-map .ride-pin svg { width: 16px; }
+.ride-map .ride-label { font: italic bold 1.08rem/1.1 var(--font-display); color: var(--ink); background: var(--paper); border: none; padding: 3px 6px; max-width: 135px; overflow: hidden; text-overflow: ellipsis; }
+.ride-map .leaflet-popup-content { overflow-wrap: anywhere; }
+.route-empty { display: grid; place-items: center; background: var(--soft); padding: 1.2rem; }
+.route-empty > div { max-width: 23rem; line-height: 1.6; }
+.route-empty a { color: var(--accent); font-weight: 600; }
+.recharts-wrapper text { fill: var(--muted); }
+.recharts-wrapper .recharts-default-tooltip { background: var(--paper) !important; color: var(--ink); }
+.recharts-wrapper .recharts-tooltip-item { color: var(--ink) !important; }
+@media(max-width:1023px) {
+  .journal-cover { min-height: 11rem; }
+  .journal-scene { object-fit: cover; width: 65%; object-position: 75% center; }
+  .trip-detail .journal-actions { grid-column: 1/-1; }
+  .trip-detail .journal-scene { height: 64%; }
+  .garage-photo .bike-art { object-position: 95% center; }
 }
-.journal-scene, .journal-cover::after {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 78% center;
-}
-.journal-scene[src^="data:"] { object-position: center; }
-.journal-cover::after {
-  content: "";
-  z-index: -1;
-  background: linear-gradient(90deg, #08190ef5, #08190ec4 42%, #08190ea8 55%, #08190e05 81%);
-}
-.journal-heading { width: min(58%, 42rem); overflow-wrap: anywhere; }
-.journal-heading > p { display: flex; align-items: center; gap: 10px; font: 700 1rem/1.1 var(--font-display); text-transform: uppercase; letter-spacing: .14em; }
-.journal-heading > p::before { content: ""; height: 3px; width: 2rem; background: #ff872b; }
-.journal-heading h1 {
-  margin-top: .65rem;
-  font: 700 clamp(2.7rem, 4.5vw, 4.65rem)/.96 var(--font-display);
-  letter-spacing: -.02em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.journal-actions .journal-button:focus-visible { outline-color: #ffb460; }
-.journal-actions .journal-button { border-color: #ffecd670; }
-.journal-theater .journal-cover { min-height: 0; padding: .8rem 1rem; flex-flow: row wrap; align-items: center; justify-content: space-between; }
-.journal-theater .journal-heading h1 { font-size: 1.7rem; margin-top: .25rem; }
-.ride-endpoints label::before {
-  display: inline-block;
-  content: "";
-  width: .7rem;
-  height: .7rem;
-  border: 3px solid #39623e;
-  border-radius: 50%;
-  margin-right: .5rem;
-}
-.ride-endpoints > div:last-child label::before { border-color: var(--rust); }
-.ride-badge {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 3.45rem;
-  height: 3.45rem;
-  color: #ffce83;
-  background: var(--pine);
-  border-radius: 50%;
-  border: 2px solid #d99a49;
-  outline: 1px dashed #ffd99c;
-  outline-offset: -6px;
-}
-.trip-tabs { background: var(--pine); border-radius: 7px; padding-inline: .4rem; scrollbar-color: #d9b477 var(--pine); scrollbar-width: thin; }
-.trip-tabs a { padding: .75rem; color: var(--paper); font-size: 1.12rem; letter-spacing: .02em; }
-.trip-tabs a:hover, .trip-tabs a[aria-current] { background: #344d32; box-shadow: inset 0 -3px #ff872b; }
-.trip-tabs a:focus-visible { outline: 2px solid white; outline-offset: -2px; }
-.journal-pages .leaflet-container { background: #eee5ce; border-radius: 6px; }
-.journal-pages .leaflet-control-zoom a { color: var(--pine); background: #fff6df; }
-.journal-pages .leaflet-tile-pane { filter: sepia(.42) saturate(.92) contrast(.94); }
-.journal-pages .leaflet-control-attribution a { color: #21452a; }
-.journal-entry {
-  grid-template-columns: minmax(0, 26rem);
-  background: linear-gradient(#08190e8a,#08190ee0), url('./assets/rider/ghats.webp') 75% center / cover;
-  color: #fff6e2;
-}
-.journal-entry h1 { font-family: var(--font-display); text-transform: uppercase; }
-@media (max-width: 639px) {
-  .journal-pages main > .grid { row-gap: 1rem; }
-  .journal-cover { min-height: 13rem; justify-content: flex-end; gap: .85rem; padding: 4rem 1.1rem 1.15rem; }
-  .journal-cover::after { background: linear-gradient(0deg,#07170df7,#07170dbd calc(100% - 4rem),#07170d0a); }
-  .journal-heading { width: 100%; }
-  .journal-heading h1 { font-size: clamp(2.15rem,9.7vw,3rem); margin-top: .4rem; }
-  .journal-heading > p { font-size: .9rem; text-shadow: 0 1px 3px #000; }
-  .journal-actions .journal-button { padding-inline: .7rem; }
-  .trip-detail .journal-actions { gap: 6px; width: 100%; }
-  .trip-detail .journal-actions .journal-button { font-size: .98rem; flex: auto; padding-inline: .4rem; }
+@media(max-width:759px) {
+  .journal-cover { display: flex; flex-direction: column; gap: .8rem; min-height: 0; padding-top: 0; }
+  .journal-heading h1 { font-size: clamp(2.1rem,8.6vw,3.2rem); }
+  .journal-scene,.journal-cover.has-photo .journal-scene { position: static; width: 100%; height: auto; aspect-ratio: 2.35; mask-image: none; object-position: 95% center; }
+  .journal-cover.has-photo .journal-scene { object-position: center; }
+  .journal-actions .journal-button { font-size: 1rem; flex: auto; padding-inline: .55rem; }
+  .trip-detail .journal-actions { gap: 6px; }
   .trip-detail .journal-actions svg { display: none; }
-  .journal-theater .journal-cover::after { background: #07170dc9; }
+  .trip-tabs { top: 3.7rem; }
+  .garage-photo { min-height: 0; aspect-ratio: 1.9; }
+  .garage-photo .bike-art { object-position: 91% center; }
+  .journal-pages .stat-block .metric-number { font-size: 1.5rem; }
+  .journal-pages > .grid { row-gap: 1.1rem; }
 }
+
+.masthead-actions .journal-outline { background: var(--paper); }
+.trip-route .journal-section,.has-bikes > section:first-of-type > .journal-section { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.trip-detail .journal-cover:not(.has-photo) .journal-scene { display: none; }
+.trip-detail .journal-cover:not(.has-photo) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; min-height: auto; }
+.trip-detail .journal-heading { flex: 1 1 24rem; }
+.trip-detail .journal-actions { max-width: 100%; }
+
+@media (min-width:1024px) {
+  .garage-entry > div { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); }
+}
+@media (max-width:759px) {
+  .has-bikes .journal-scene,.has-bikes .journal-heading > div,.has-bikes .rider-eyebrow { display: none; }
+  .has-bikes .journal-heading h1 { margin: 0; }
+  .has-bikes .journal-cover { border: none; padding: 0; }
+  .has-bikes > section:first-of-type { padding-top: 0; }
+  .garage-entry { background: transparent; border: none; }
+  .garage-entry > div > div:nth-child(2) { padding: .8rem 0; }
+  .trip-detail .journal-cover:not(.has-photo) { align-items: stretch; }
+  .trip-detail .journal-heading { flex: none; }
+  .trip-detail .journal-heading h1 { font-size: 2rem; }
+  .trip-detail .journal-actions .journal-button { font-size: .95rem; min-height: 40px; }
+  .trip-detail > section:first-child > dl { grid-template-columns: repeat(3,minmax(0,1fr)); padding: .85rem 0; gap: .85rem .5rem; border: 0; margin: 0; background: none; }
+  .trip-detail > section:first-child > dl .metric-number { font-size: 1.28rem; }
+  .trip-detail > section:first-child > dl dt { font-size: .77rem; }
+}
+
+@media(max-width:759px) {
+  .fill-totals { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .fill-totals > div:first-child { grid-column: 1/-1; }
+  .fill-totals > div:first-child .metric-number { font-size: 2.9rem; }
+  .trip-detail .trip-overview { display: flex; flex-direction: column; }
+  .trip-detail .trip-overview .journal-cover { display: contents; }
+  .trip-overview .journal-heading { order: -5; margin-bottom: .6rem; }
+  .trip-overview .trip-route { order: -4; }
+  .trip-overview .trip-stats { order: -3; }
+  .trip-overview .trip-stats > div:nth-child(2),
+  .trip-overview .trip-stats > div:nth-child(3),
+  .trip-overview .trip-stats > div:nth-child(4) { order: -1; }
+  .trip-overview .trip-stats > div:nth-child(6) span + span { line-height: 1.3; }
+  .trip-overview .trip-replay { order: -2; margin: .2rem 0 .75rem; }
+  .trip-overview .journal-scene { display: none; }
+  .trip-overview .journal-actions .journal-button { padding-inline: .4rem; font-size: .92rem; }
+}
+.trip-replay { display: flex; max-width: 100%; margin-top: .8rem; }
+.trip-timeline img { width: min(100%,32rem); max-height: 14rem; object-fit: cover; border-radius: 4px; margin-top: .6rem; }

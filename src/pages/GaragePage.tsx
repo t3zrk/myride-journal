@@ -7,7 +7,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
 import { ServiceGauge } from '../components/ServiceGauge'
 import { latestGeneralService } from '../services/maintenance'
-import motorcycleImage from '../assets/rider/motorcycle.webp'
+import { InkScene } from '../components/InkScene'
 import { Stat } from '../components/ui/Stat'
 import { useFuelLogs, useInvalidateMyRide, useMaintenanceLogs, useMotorcycles, useSettings } from '../hooks/useMyRideData'
 import { repository } from '../repositories/localRepository'
@@ -58,12 +58,13 @@ export function GaragePage() {
   }
 
   return (
-    <div className="garage-page grid gap-8 md:gap-10">
-      <PageHeader scene="workshop"
+    <div className={motorcycles.length ? 'garage-page has-bikes grid' : 'garage-page grid'}>
+      <PageHeader scene={motorcycles.length ? "kit" : "bike"}
         eyebrow="Garage"
         title="Motorcycle Dossier"
         description="Your bikes, their mileage and the next service."
-        actions={<ButtonLink to="/fuel" variant="outline"><Fuel size={17} /> Fuel journal</ButtonLink>}
+        actions={<><ButtonLink to="/fuel" variant="outline"><Fuel size={17} /> Fuel journal</ButtonLink>
+          <Button onClick={() => document.getElementById('add-bike')?.focus()}>+ Add bike</Button></>}
       />
 
       {motorcycles.length ? (
@@ -76,25 +77,25 @@ export function GaragePage() {
               const currentOdometer = Math.max(motorcycle.currentOdometerKm, ...motorcycleFuel.map((log) => log.odometerKm), ...motorcycleMaintenance.map((log) => log.odometerKm))
               const range = estimateSafeRangeKm(motorcycle.tankCapacityLitres, analytics.recentAverageMileage, settings?.safeRangeReservePercent)
               return (
-                <article key={motorcycle.id} className={motorcycle.active ? 'surface-ink overflow-hidden' : 'surface-panel overflow-hidden'}>
+                <article key={motorcycle.id} className="surface-panel garage-entry overflow-hidden">
                   <div className="grid lg:grid-cols-[minmax(15rem,.52fr)_minmax(0,1fr)]">
                     <div className="garage-photo relative min-h-48 overflow-hidden">
-                      {motorcycle.photoDataUrl ? <img src={motorcycle.photoDataUrl} alt={`${motorcycle.manufacturer} ${motorcycle.model}`} className="absolute inset-0 h-full w-full object-cover" /> : <img src={motorcycleImage} alt="" className="bike-art absolute inset-0 h-full w-full object-contain" />}
+                      {motorcycle.photoDataUrl ? <img src={motorcycle.photoDataUrl} alt={`${motorcycle.manufacturer} ${motorcycle.model}`} className="absolute inset-0 h-full w-full object-cover" /> : <InkScene scene="bike" className="bike-art" />}
                       <span className={`absolute left-4 top-4 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] backdrop-blur ${motorcycle.active ? 'border border-white/15 bg-stone-950/80 text-white' : 'border border-stone-200 bg-white/85 text-stone-700'}`}>{motorcycle.active ? 'Active motorcycle' : 'Garage'}</span>
                     </div>
                     <div className="p-5 sm:p-7">
                       <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div><p className={`text-[11px] font-bold uppercase tracking-[0.14em] ${motorcycle.active ? 'text-teal-100/85' : 'text-stone-500'}`}>{motorcycle.manufacturer} · {motorcycle.year || 'Year not recorded'}</p><h2 className={`font-display uppercase mt-2 text-3xl sm:text-4xl ${motorcycle.active ? 'text-white' : 'text-stone-950'}`}>{motorcycle.nickname || `${motorcycle.manufacturer} ${motorcycle.model}`}</h2><p className={`mt-2 text-sm ${motorcycle.active ? 'text-teal-50/85' : 'text-stone-600'}`}>{motorcycle.model}{motorcycle.variant ? ` · ${motorcycle.variant}` : ''}{motorcycle.registration ? ` · ${motorcycle.registration}` : ''}</p></div>
+                        <div><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">{motorcycle.manufacturer} · {motorcycle.year || 'Year not recorded'}</p><h2 className="font-display mt-2 text-3xl sm:text-4xl text-stone-950">{motorcycle.nickname || `${motorcycle.manufacturer} ${motorcycle.model}`}</h2><p className="mt-2 text-sm text-stone-600">{motorcycle.model}{motorcycle.variant ? ` · ${motorcycle.variant}` : ''}{motorcycle.registration ? ` · ${motorcycle.registration}` : ''}</p></div>
                         {!motorcycle.active ? <Button variant="outline" onClick={async () => { await repository.motorcycles.setActive(motorcycle.id); invalidate() }}>Set active</Button> : null}
                       </div>
-                      <dl className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                      <dl className="mt-5 grid grid-cols-2 gap-4 xl:grid-cols-3">
                         <Stat label="Odometer" value={formatKm(currentOdometer)} />
                         <ServiceGauge odometer={currentOdometer} interval={motorcycle.serviceIntervalKm} baseline={latestGeneralService(motorcycleMaintenance)?.odometerKm} />
                         <Stat label="Current mileage" value={formatMileage(analytics.recentAverageMileage)} />
                         <Stat label="Best mileage" value={formatMileage(analytics.bestMileage)} />
                         <Stat label="Safe range" value={range ? `~${formatKm(range)}` : 'Not enough data'} />
                       </dl>
-                      <div className="mt-7 flex flex-wrap gap-2"><ButtonLink to={`/garage/${motorcycle.id}`} variant={motorcycle.active ? 'outline' : 'primary'} className={motorcycle.active ? 'border-white/20 bg-white/10 text-white hover:bg-white/15 hover:text-white' : ''}>Open dossier <ArrowUpRight size={15} /></ButtonLink><ButtonLink to={`/fuel?motorcycleId=${motorcycle.id}`} variant="ghost" className={motorcycle.active ? 'text-white/70 hover:bg-white/10 hover:text-white' : ''}><Gauge size={16} /> Fuel history</ButtonLink></div>
+                      <div className="mt-7 flex flex-wrap gap-2"><ButtonLink to={`/garage/${motorcycle.id}`} variant="primary">Open dossier <ArrowUpRight size={15} /></ButtonLink><ButtonLink to={`/fuel?motorcycleId=${motorcycle.id}`} variant="ghost"><Gauge size={16} /> Fuel history</ButtonLink><ButtonLink to={`/garage/${motorcycle.id}#service`} variant="outline">+ Log service</ButtonLink></div>
                     </div>
                   </div>
                 </article>
@@ -105,15 +106,14 @@ export function GaragePage() {
       ) : (
         <div className="garage-welcome">
           <div><h2>Your garage is empty.</h2><p>Start with the manufacturer and model. Your first motorcycle becomes active automatically.</p></div>
-          <img src={motorcycleImage} alt="" className="bike-art" />
         </div>
       )}
 
       <Section title={motorcycles.length ? 'Add Another Motorcycle' : 'Add Your Motorcycle'}>
-        <form onSubmit={addMotorcycle} className="grid gap-5">
+        <form onSubmit={addMotorcycle} id="add-bike" tabIndex={-1} className="grid gap-5 scroll-mt-20">
           <div className="surface-ink p-5 sm:p-7">
             <div className="flex items-start gap-3">
-              <div className="grid size-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.07] text-teal-100"><span className="text-sm font-bold">01</span></div>
+              <div className="grid size-10 shrink-0 place-items-center rounded-full border border-stone-300 text-teal-900"><span className="text-sm font-bold">01</span></div>
               <div><p className="text-[11px] font-bold uppercase tracking-[0.15em] text-teal-100/65">Identify the motorcycle</p><h3 className="font-serif mt-1 text-3xl leading-tight text-white">Start with what it is.</h3><p className="mt-2 max-w-2xl text-sm leading-6 text-teal-50/60">Manufacturer and model create the permanent identity of this motorcycle. Add the variant and year when known.</p></div>
             </div>
             <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">

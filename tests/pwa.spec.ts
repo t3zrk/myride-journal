@@ -26,9 +26,10 @@ test('production shell and journal stay available offline', async ({ page, conte
   await page.reload()
   await expect(page.getByRole('heading', { name: 'MyRide', exact: true })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
-  expect(await page.evaluate(() => document.fonts.check('700 24px "Barlow Condensed"'))).toBe(true)
+  await page.getByRole('button', { name: /Switch to .* theme/ }).click()
+  await page.locator('.journey-photo').evaluate((image: HTMLImageElement) => image.decode())
   await expect(page.getByText('Sample route')).toBeVisible()
-  for (const selector of ['.journey-photo', '.garage-portrait img', '.ride-map .leaflet-image-layer', '.rider-patch img']) {
+  for (const selector of ['.journey-photo', '.garage-portrait img', '.ride-map .leaflet-image-layer', '.account-trigger img']) {
     await page.locator(selector).evaluate((image: HTMLImageElement) => image.decode())
   }
   await page.getByRole('link', { name: 'Trips', exact: true }).first().click()

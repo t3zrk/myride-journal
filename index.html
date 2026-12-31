@@ -7,8 +7,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="application-name" content="MyRide" />
     <meta name="description" content="An offline-first motorcycle journal for recording trips, routes, fuel, expenses, maintenance, photos, weather, and riding history." />
-    <meta name="theme-color" content="#1a3029" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fcf8f3" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Choose the paper colour before the app bundle loads.
+      try {
+        const mode = localStorage.getItem('myride.appearance')
+        document.documentElement.dataset.theme = mode === 'light' || mode === 'dark'
+          ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      } catch { /* Use the browser default until the app starts. */ }
+    </script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="MyRide | Motorcycle Riding Journal" />

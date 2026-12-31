@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Bike, CircleDollarSign, Fuel, MapPin, Play, Plus, ShieldCheck, Wrench } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bike, CircleDollarSign, Fuel, Mountain, Play, Plus, ShieldCheck, Wrench } from 'lucide-react'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { ReadinessChecklist } from '../components/ReadinessChecklist'
 import { RideMap } from '../components/RideMap'
 import { ServiceGauge } from '../components/ServiceGauge'
-import { SyncIndicator } from '../components/SyncIndicator'
-import mountainRoad from '../assets/rider/ghats.webp'
-import motorcycleImage from '../assets/rider/motorcycle.webp'
+import { InkScene } from '../components/InkScene'
 import { Section } from '../components/ui/Section'
 import { Input } from '../components/ui/Field'
 import { Stat } from '../components/ui/Stat'
@@ -98,48 +96,70 @@ export function DashboardPage() {
       .finally(() => setAsking(false))
   }
 
+  const firstName = data.profile?.name?.trim().split(/\s+/)[0]
   return (
-    <div className="rider-dashboard grid">
+    <div className="rider-dashboard">
       <header className="rider-masthead">
-        <h1 aria-label="MyRide">{data.profile?.name ? `${data.profile.name}’s log` : 'Rider’s log'}</h1>
-        <div className="journal-sync"><SyncIndicator /></div>
-        <div className="rider-masthead-actions">
-          <ButtonLink to="/trips/new"><Plus size={22} /> Create trip</ButtonLink>
-          <ButtonLink to="/fuel" variant="outline"><Fuel size={20} /> Log fuel</ButtonLink>
+        <InkScene scene="bike" className={route?.cover ? 'masthead-art' : 'masthead-art journey-photo'} />
+        <div className="masthead-copy">
+          <p className="rider-eyebrow">Rider’s log</p>
+          <h1 className="sr-only">MyRide</h1>
+          <h2>{firstName ? `Welcome back, ${firstName}.` : recentTrip ? 'Welcome back.' : 'Take the long way.'}</h2>
+          {activeMotorcycle ? <p>{activeMotorcycle.nickname || activeMotorcycle.model}　·　{formatKm(currentOdometer)}</p>
+            : <p>{recentTrip ? 'Your riding journal' : 'No trips recorded yet.'}</p>}
+          <div className="masthead-actions">
+            <ButtonLink to="/trips/new"><Plus size={19} />{recentTrip ? 'New trip' : 'Create first trip'}</ButtonLink>
+            <ButtonLink to="/fuel" variant="outline"><Fuel size={18} /> Log fuel</ButtonLink>
+          </div>
         </div>
       </header>
 
       {showMaintenanceReminder ? <section role="status" className="surface-muted flex flex-wrap items-center justify-between gap-4 border-l-[3px] border-l-amber-700 px-5 py-4"><div><p className="font-semibold text-stone-950">Maintenance {serviceHealth === 'OVERDUE' ? 'overdue' : 'due'}</p><p className="mt-1 text-sm text-stone-600">{activeMotorcycle.nickname || activeMotorcycle.model} · {formatKm(currentOdometer)}</p></div><ButtonLink to={`/garage/${activeMotorcycle.id}`} variant="outline">Open dossier</ButtonLink></section> : null}
 
-      <article className="journey-feature">
-        <img className={route?.cover ? 'journey-photo personal-cover' : 'journey-photo'} src={route?.cover || mountainRoad}
-          alt="" fetchPriority="high" onError={event => { if (event.currentTarget.getAttribute('src') !== mountainRoad) event.currentTarget.src = mountainRoad }} />
-        {recentTrip ? <>
-          <p className="journey-kicker">{activeTrip ? 'Ride in progress' : recentTrip.status === 'Planned' ? 'Planned ride' : 'Latest ride'}
-            <span>/</span><time dateTime={recentTrip.startDate}>{settings?.dateFormat === 'iso' ? formatDate(recentTrip.startDate) :
-              new Date(recentTrip.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
-          </p>
-          <h2 className="journey-title">{recentTrip.title}</h2>
-          <p className="journey-route">{recentTrip.origin.label} → {recentTrip.destination.label}</p>
-          {recentTrip.status !== 'Planned' && <div className="journey-facts">
-            <span>{formatKm(recentTrip.distanceKm)}</span><span>{activeTrip ? formatDuration(Math.max(0, Math.floor((now - Date.parse(activeTrip.startDate)) / 60000))) : formatDuration(recentTrip.durationMinutes)}</span>
-            {tripBike && <span>{tripBike.nickname || tripBike.model}</span>}
-          </div>}
-          {activeTrip && <p className="journey-note">{lastFix ? `Last GPS point recorded ${formatDate(lastFix.timestamp, true)}.` : 'Waiting for the first GPS point.'}</p>}
-          <div className="journey-actions">
-            {route && route.points.length > 1 && <Link to={`/trips/${recentTrip.id}/replay`}><Play size={18} fill="currentColor" /> Replay ride</Link>}
-            <Link to={`/trips/${recentTrip.id}`}>Open trip <ArrowRight size={18} /></Link>
-          </div>
-        </> : <>
-          <p className="journey-kicker">Your riding journal</p>
-          <h2 className="journey-title">Take the<br />long way.</h2>
-          <p className="journey-note"><span>No trips recorded yet.</span> Save the bends, the chai stops and the views along the way.</p>
-          <div className="journey-actions"><Link to="/trips/new">Create first trip <ArrowRight size={18} /></Link></div>
-        </>}
-      </article>
+      <dl className="log-strip">
+        <Stat label="Total distance" value={formatKm(data.stats.totalDistanceKm)} />
+        <Stat label="Riding time" value={formatDuration(data.stats.totalDurationMinutes)} />
+        <Stat label="Trips" value={String(data.stats.tripCount)} />
+        <Stat label="Lifetime mileage" value={data.stats.lifetimeMileageKmPerLitre == null ? '—' : formatMileage(data.stats.lifetimeMileageKmPerLitre)} />
+      </dl>
 
       <div className="rider-pair">
-        <RideMap key={recentTrip?.id ?? 'example'} trip={recentTrip} data={route} />
+        <article className="journey-feature">
+          <div className="feature-heading">
+            <h2>{activeTrip ? 'Ride in progress' : recentTrip?.status === 'Planned' ? 'Planned ride' : recentTrip ? 'Latest ride' : 'Explore the map'}</h2>
+            {recentTrip && <Link to={`/trips/${recentTrip.id}`}>Open trip <ArrowUpRight size={17} /></Link>}
+          </div>
+          <RideMap key={recentTrip?.id ?? 'example'} trip={recentTrip} data={route} />
+          {recentTrip && <>
+            <div className="ride-summary">
+              {route?.cover && <InkScene scene="road" photo={route.cover} className="journey-photo" />}
+              <div>
+                <h3>{recentTrip.title}</h3>
+                <p>{recentTrip.origin.label} → {recentTrip.destination.label}</p>
+              </div>
+              {recentTrip.status !== 'Planned' && <span>{formatKm(recentTrip.distanceKm)} · {activeTrip ? formatDuration(Math.max(0, Math.floor((now - Date.parse(activeTrip.startDate)) / 60000))) : formatDuration(recentTrip.durationMinutes)}</span>}
+            </div>
+            <p className="ride-date">{formatDate(recentTrip.startDate)}{tripBike && ` · ${tripBike.nickname || tripBike.model}`}</p>
+            {activeTrip && <p>{lastFix ? `Last GPS point recorded ${formatDate(lastFix.timestamp, true)}.` : 'Waiting for the first GPS point.'}</p>}
+            {route && route.points.length > 1 && <Link className="text-link" to={`/trips/${recentTrip.id}/replay`}><Play size={16} /> Replay ride</Link>}
+          </>}
+        </article>
+
+        <Section title="Recent Activity" className="activity">
+          {activity.map((item) => {
+            const Icon = item.to.startsWith('/fuel') ? Fuel : item.to.startsWith('/garage') ? Wrench : item.to === '/expenses' ? CircleDollarSign : Mountain
+            return <Link key={item.id} to={item.to} className="activity-row">
+              <Icon size={23} aria-hidden="true" />
+              <div><p>{item.title}</p><small>{item.detail}</small></div>
+              <time dateTime={item.at}>{settings?.dateFormat === 'iso' ? formatDate(item.at) : new Date(item.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</time>
+            </Link>
+          })}
+          {!activity.length && <p className="empty-activity">Your rides, fuel stops and service records will appear here.</p>}
+          <Link to="/trips" className="text-link">View all trips <ArrowRight size={17} /></Link>
+        </Section>
+      </div>
+
+      <section className="rider-pair">
         <aside className="rider-garage" aria-label="My garage">
           <div className="flex items-center justify-between gap-2">
             <Link className="garage-tag" to="/garage">My garage</Link>
@@ -151,28 +171,10 @@ export function DashboardPage() {
             <ServiceGauge odometer={currentOdometer} interval={activeMotorcycle.serviceIntervalKm} baseline={lastService?.odometerKm} />
           </dl> : <p className="garage-intro">{needsActivation ? 'Choose a bike in your garage and select “Set active” to see its mileage and next service.' : 'Add your bike to track mileage, fuel range and the next service.'}</p>}
           <Link className="garage-portrait" to={activeMotorcycle ? `/garage/${activeMotorcycle.id}` : '/garage'}>
-            <img src={activeMotorcycle?.photoDataUrl || motorcycleImage} className={activeMotorcycle?.photoDataUrl ? 'personal-bike' : 'bike-art'} alt="" />
+            <InkScene scene="bike" photo={activeMotorcycle?.photoDataUrl} className={activeMotorcycle?.photoDataUrl ? 'personal-bike' : 'bike-art'} />
             <span>{activeMotorcycle ? 'Open motorcycle dossier' : 'Open garage'} <ArrowUpRight size={17} /></span>
           </Link>
         </aside>
-      </div>
-
-      <section className="grid gap-5 lg:grid-cols-[1fr_1fr]">
-        <div className="rider-logbook surface-panel p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-4">
-            <div><p className="rider-eyebrow">The logbook</p><h2 className="rider-section-heading mt-2">The road so far</h2></div>
-            <MapPin className="text-teal-900" size={22} />
-          </div>
-          <dl className="mt-7 grid grid-cols-2 gap-5 xl:grid-cols-3">
-            <Stat label="Total distance" value={formatKm(data.stats.totalDistanceKm)} />
-            <Stat label="Riding time" value={formatDuration(data.stats.totalDurationMinutes)} />
-            <Stat label="Trips" value={`${data.stats.tripCount}`} />
-            <Stat label="Fuel" value={formatFuelVolume(data.stats.totalFuelLitres)} />
-            <Stat label="Lifetime mileage" value={formatMileage(data.stats.lifetimeMileageKmPerLitre)} />
-            <Stat label="Total expenses" value={formatMoney(data.stats.totalExpenses)} />
-          </dl>
-        </div>
-
         <div className="surface-panel p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">
             <div><p className="rider-eyebrow">Before you roll</p><h2 className={`rider-section-heading mt-2 ${readinessTone}`}>{readinessLabel}</h2></div>
@@ -189,18 +191,12 @@ export function DashboardPage() {
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,.65fr)]">
-        <Section title="Recent Activity">
-          <div className="divide-y divide-stone-200 border-y border-stone-200">
-            {activity.map((item) => (
-              <Link key={item.id} to={item.to} className="group grid min-h-16 grid-cols-[1fr_auto] items-center gap-4 py-3.5 transition hover:text-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800">
-                <div className="min-w-0"><p className="truncate font-semibold">{item.title}</p><p className="mt-0.5 text-xs text-stone-500">{formatDate(item.at, true)}</p></div>
-                <div className="flex items-center gap-2"><span className="text-sm text-stone-600">{item.detail}</span><ArrowUpRight size={15} className="text-stone-400 transition group-hover:text-teal-900" /></div>
-              </Link>
-            ))}
-            {activity.length === 0 ? <p className="py-5 text-sm text-stone-600">Recent trips, fuel fills, expenses and maintenance will appear here.</p> : null}
-          </div>
+        <Section title="Running costs">
+          <dl className="grid grid-cols-2 gap-4">
+            <Stat label="Fuel" value={formatFuelVolume(data.stats.totalFuelLitres)} />
+            <Stat label="Total expenses" value={formatMoney(data.stats.totalExpenses)} />
+          </dl>
         </Section>
-
         <Section title="Quick Actions">
           <div className="grid gap-2">
             <ButtonLink to="/trips/new" className="w-full justify-between rounded-xl"><span className="flex items-center gap-2"><Bike size={17} /> Create trip</span><ArrowUpRight size={16} /></ButtonLink>

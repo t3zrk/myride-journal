@@ -33,7 +33,7 @@ export function AchievementsPage() {
 
   return (
     <div className="grid gap-6 md:gap-8">
-      <PageHeader scene="summit" eyebrow="Milestones" title="Rider Achievements & Milestones"
+      <PageHeader scene="road" eyebrow="Milestones" title="Rider Achievements & Milestones"
         description={`${formatKm(cumulativeKm)} on completed rides · ${milestones.length} unlocked`} />
       <div className="max-w-sm">
         <Field label="Category">

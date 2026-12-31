@@ -84,7 +84,7 @@ export function FuelPage() {
 
   return (
     <div className="grid gap-8 md:gap-10">
-      <PageHeader scene="fuel" eyebrow="Garage / Fuel" title="Fuel Journal" description="Track fill-ups, mileage and range for each bike." actions={<ButtonLink to="/garage" variant="outline">Back to garage</ButtonLink>} />
+      <PageHeader scene="bike" eyebrow="Garage / Fuel" title="Fuel Journal" description="Track fill-ups, mileage and range for each bike." actions={<>{motorcycles.length > 0 && <Button onClick={() => document.getElementById('fuel-entry')?.focus()}>+ New fill</Button>}<ButtonLink to="/garage" variant="outline">Back to garage</ButtonLink></>} />
 
       {motorcycles.length ? <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="surface-ink p-6 sm:p-7">
@@ -92,21 +92,21 @@ export function FuelPage() {
             <div><p className="text-[11px] font-bold uppercase tracking-[0.15em] text-teal-100/60">Current fuel record</p><h2 className="font-serif mt-2 text-3xl text-white sm:text-4xl">{selectedMotorcycle?.nickname || (selectedMotorcycle ? `${selectedMotorcycle.manufacturer} ${selectedMotorcycle.model}` : 'Select motorcycle')}</h2></div>
             <div className="w-60 max-w-full"><Field label="Motorcycle"><Select value={selectedMotorcycleId} onChange={(event) => selectMotorcycle(event.target.value)}><option value="">Select a motorcycle</option>{motorcycles.map((bike) => <option key={bike.id} value={bike.id}>{bike.nickname || `${bike.manufacturer} ${bike.model}`}</option>)}</Select></Field></div>
           </div>
-          <dl className="mt-8 grid gap-5 sm:grid-cols-3">
-            <div><dt className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/60">Recent mileage</dt><dd className="metric-number mt-2 text-3xl font-semibold text-white">{formatMileage(analytics.recentAverageMileage)}</dd><p className="mt-1 text-xs text-teal-50/55">{analytics.verifiedIntervals} verified intervals</p></div>
+          <dl className="fill-totals mt-6 grid gap-4 sm:grid-cols-3">
+            <div><dt className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/60">Recent mileage</dt><dd className="metric-number mt-2 text-3xl font-semibold text-white">{formatMileage(analytics.recentAverageMileage)}</dd><dd className="mt-1 text-xs text-stone-600">{analytics.verifiedIntervals} verified intervals</dd></div>
             <div><dt className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/60">Fuel consumed</dt><dd className="metric-number mt-2 text-3xl font-semibold text-white">{formatFuelVolume(analytics.totalLitres)}</dd></div>
             <div><dt className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/60">Fuel cost</dt><dd className="metric-number mt-2 text-3xl font-semibold text-white">{formatMoney(analytics.totalFuelCost)}</dd></div>
           </dl>
         </div>
 
-        <aside className="surface-panel p-5 sm:p-6">
-          <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-teal-50 text-teal-900"><Calculator size={19} /></span><div><p className="text-[11px] font-bold uppercase tracking-[0.13em] text-stone-500">Automatic mileage</p><h2 className="font-serif text-2xl">How it works</h2></div></div>
+        <details className="surface-panel p-5 sm:p-6">
+          <summary className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-teal-50 text-teal-900"><Calculator size={19} /></span><div><p className="text-[11px] font-bold uppercase tracking-[0.13em] text-stone-500">Automatic mileage</p><h2 className="font-serif text-2xl">How it works</h2></div><span className="ml-auto" aria-hidden="true">⌄</span></summary>
           <div className="mt-5 grid gap-4 text-sm leading-6 text-stone-600">
             <div className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-stone-100 text-xs font-bold text-stone-700">1</span><p>Record a <strong className="text-stone-900">full tank</strong> and its odometer.</p></div>
             <div className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-stone-100 text-xs font-bold text-stone-700">2</span><p>Ride normally. Partial fills can be recorded in between.</p></div>
             <div className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-teal-100 text-xs font-bold text-teal-900">3</span><p>The next full tank closes the interval. MyRide calculates <strong className="text-stone-900">distance ÷ fuel used</strong>.</p></div>
           </div>
-        </aside>
+        </details>
       </section> : <EmptyState title="ADD A MOTORCYCLE FIRST"><p>Fuel history belongs to a specific motorcycle.</p><ButtonLink to="/garage" className="mt-4">Add motorcycle</ButtonLink></EmptyState>}
 
       {motorcycles.length ? <>
@@ -121,7 +121,7 @@ export function FuelPage() {
 
         <section className="grid gap-6 xl:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
           <Section title={editingId ? 'Edit Fuel Fill' : 'Log Fuel'}>
-            <form onSubmit={save} className="surface-panel grid gap-4 p-5 md:p-6">
+            <form id="fuel-entry" tabIndex={-1} onSubmit={save} className="scroll-mt-32 surface-panel grid gap-4 p-5 md:p-6">
               <fieldset disabled={saving} className="grid gap-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <Field label="Date and time"><Input required type="datetime-local" value={form.dateTime} onChange={(e) => setForm({ ...form, dateTime: e.target.value })} /></Field>

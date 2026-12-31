@@ -12,7 +12,7 @@ import { repository } from '../repositories/localRepository'
 import type { ExpenseLog } from '../types/myride'
 import { formatDate, formatMoney, toLocalDateTimeInput } from '../utils/record'
 
-const colors = ['#214c31', '#ba4916', '#d29833', '#60554a', '#67805c', '#915d26', '#7f3632']
+const colors = ['#ba4630', '#647589', '#c4894f', '#9d626e', '#638575', '#8a7d97', '#907661']
 
 function chartSummary(title: string, items: Array<{ name: string; value: number }>) {
   return `${title}: ${items.map((item) => `${item.name}, ${formatMoney(item.value)}`).join('; ')}`
@@ -95,7 +95,7 @@ export function ExpensesPage() {
 
   return (
     <div className="grid gap-8 md:gap-10">
-      <PageHeader scene="wallet" eyebrow="Expenses" title="Riding Costs" description="See where your money went, from roadside tea to the next service." />
+      <PageHeader scene="kit" eyebrow="Expenses" title="Riding Costs" description="See where your money went, from roadside tea to the next service." />
 
       <section className="surface-ink grid gap-7 p-6 sm:p-8 lg:grid-cols-[minmax(15rem,.8fr)_minmax(0,1.4fr)] lg:items-end">
         <div><p className="text-[11px] font-bold uppercase tracking-[0.15em] text-teal-100/55">Total recorded spend</p><p className="metric-number mt-3 text-5xl font-semibold tracking-tight text-white sm:text-6xl">{formatMoney(total)}</p><p className="mt-3 text-sm text-teal-50/55">Across {expenses.length} expense {expenses.length === 1 ? 'record' : 'records'}.</p></div>
@@ -125,9 +125,9 @@ export function ExpensesPage() {
       {expenses.length === 0 ? <EmptyState title="NO EXPENSES">Fuel, stay, food, tolls, parking, maintenance and other riding expenses will appear here once logged.</EmptyState> : <>
         <section className="grid gap-6 xl:grid-cols-2">
           <Section title="Category Breakdown"><div className="surface-panel h-80 p-4" role="img" aria-label={chartSummary('Expense category breakdown', byCategory)}><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={byCategory} dataKey="value" nameKey="name" outerRadius={110} label>{byCategory.map((_, index) => <Cell key={index} fill={colors[index % colors.length]} />)}</Pie><Tooltip formatter={(value) => formatMoney(Number(value))} /></PieChart></ResponsiveContainer></div></Section>
-          <Section title="Yearly Spend"><div className="surface-panel h-80 p-4" role="img" aria-label={chartSummary('Yearly expense totals', yearly.map((item) => ({ name: item.year, value: item.amount })))}><ResponsiveContainer width="100%" height="100%"><BarChart data={yearly}><CartesianGrid strokeDasharray="3 3" stroke="#E7E0D8" /><XAxis dataKey="year" /><YAxis /><Tooltip formatter={(value) => formatMoney(Number(value))} /><Bar dataKey="amount" fill="#0E5E5A" radius={[6,6,0,0]} /></BarChart></ResponsiveContainer></div></Section>
+          <Section title="Yearly Spend"><div className="surface-panel h-80 p-4" role="img" aria-label={chartSummary('Yearly expense totals', yearly.map((item) => ({ name: item.year, value: item.amount })))}><ResponsiveContainer width="100%" height="100%"><BarChart data={yearly}><CartesianGrid strokeDasharray="3 3" stroke="var(--line)" /><XAxis dataKey="year" /><YAxis /><Tooltip formatter={(value) => formatMoney(Number(value))} /><Bar dataKey="amount" fill="var(--route)" radius={[6,6,0,0]} /></BarChart></ResponsiveContainer></div></Section>
           <Section title="Payment Methods"><div className="surface-panel h-72 p-4" role="img" aria-label={chartSummary('Expense payment methods', byPayment)}><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={byPayment} dataKey="value" nameKey="name" outerRadius={90} label>{byPayment.map((_, index) => <Cell key={index} fill={colors[index % colors.length]} />)}</Pie><Tooltip formatter={(value) => formatMoney(Number(value))} /></PieChart></ResponsiveContainer></div></Section>
-          <Section title="Trip Spend"><div className="surface-panel h-72 p-4" {...(byTrip.length ? { role: 'img', 'aria-label': chartSummary('Trip expense totals', byTrip.map((item) => ({ name: item.name, value: item.amount }))) } : {})}>{byTrip.length ? <ResponsiveContainer width="100%" height="100%"><BarChart data={byTrip}><CartesianGrid strokeDasharray="3 3" stroke="#E7E0D8" /><XAxis dataKey="name" hide /><YAxis /><Tooltip formatter={(value) => formatMoney(Number(value))} /><Bar dataKey="amount" fill="#B45309" radius={[6,6,0,0]} /></BarChart></ResponsiveContainer> : <p className="text-stone-600">Assign expenses to trips to compare journey costs.</p>}</div></Section>
+          <Section title="Trip Spend"><div className="surface-panel h-72 p-4" {...(byTrip.length ? { role: 'img', 'aria-label': chartSummary('Trip expense totals', byTrip.map((item) => ({ name: item.name, value: item.amount }))) } : {})}>{byTrip.length ? <ResponsiveContainer width="100%" height="100%"><BarChart data={byTrip}><CartesianGrid strokeDasharray="3 3" stroke="var(--line)" /><XAxis dataKey="name" hide /><YAxis /><Tooltip formatter={(value) => formatMoney(Number(value))} /><Bar dataKey="amount" fill="var(--route)" radius={[6,6,0,0]} /></BarChart></ResponsiveContainer> : <p className="text-stone-600">Assign expenses to trips to compare journey costs.</p>}</div></Section>
         </section>
 
         <Section title="Expense History">

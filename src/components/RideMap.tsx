@@ -11,7 +11,7 @@ type RouteData = ReturnType<typeof useRideMap>['data']
 type Pin = { id: string; position: LatLngTuple; label: string; kind: 'start' | 'finish' | 'stop' | 'photo'; thumbnail?: string; detail?: string }
 
 // Local illustration coordinates only. The demo never enters the journal or GPS queries.
-const demoArea: LatLngBoundsLiteral = [[-31, -34], [96, 134]]
+const demoArea: LatLngBoundsLiteral = [[-31, -85], [96, 185]]
 const example: LatLngTuple[] = [
   [8, 11], [12, 12], [13, 15], [17, 14], [19, 17], [20, 22], [22, 23], [20, 26],
   [22, 28], [21, 30], [26, 33], [25, 37], [28, 39], [32, 39], [30, 42], [31, 44],
@@ -95,8 +95,8 @@ export function RideMap({ trip, data }: { trip?: Trip; data: RouteData }) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           eventHandlers={{ tileerror: () => setTileError(true), tileload: () => setTileError(false) }} />}
       {line.length > 1 && <>
-        <Polyline positions={line} interactive={false} pathOptions={{ color: '#fff5da', weight: 10 }} />
-        <Polyline positions={line} interactive={false} pathOptions={{ color: '#c45113', weight: 6 }} />
+        <Polyline positions={line} interactive={false} pathOptions={{ color: 'var(--paper)', weight: 7 }} />
+        <Polyline positions={line} interactive={false} pathOptions={{ color: 'var(--route)', weight: 4 }} />
       </>}
       {pins.map(pin => <Marker key={pin.id} position={pin.position} icon={icons[pin.kind]} title={pin.label}>
         {(demo || pin.kind === 'start' || pin.kind === 'finish') &&

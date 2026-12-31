@@ -1,130 +1,100 @@
-import { Bike, CircleDollarSign, Fuel, Gauge, House, MapPin, Menu, Route, Settings, UserRound, X } from 'lucide-react'
-import type { PropsWithChildren } from 'react'
+import { ChevronDown, Fuel, House, Moon, Route, Sun, UserRound } from 'lucide-react'
+import { useEffect, useRef, useState, type PropsWithChildren } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { SyncIndicator } from '../components/SyncIndicator'
 import { ActiveTripTracker } from '../components/ActiveTripTracker'
-import patch from '../assets/rider/patch.webp'
-import { Button } from '../components/ui/Button'
-import { useUiStore } from '../stores/uiStore'
-import { cn } from '../utils/cn'
+import { useProfile } from '../hooks/useMyRideData'
+import { setAppearance, useAppearance } from '../stores/appearance'
+import helmet from '../assets/rider/helmet.webp'
 
-const mobileNavItems = [
-  { to: '/', label: 'Today', icon: Gauge },
-  { to: '/trips', label: 'Trips', icon: MapPin },
-  { to: '/garage', label: 'Garage', icon: Bike },
-  { to: '/expenses', label: 'Costs', icon: CircleDollarSign },
+function Motorcycle() {
+  return <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="5" cy="16" r="3.5" /><circle cx="19" cy="16" r="3.5" />
+    <path d="M5 16l4-6h6l-4 6H5m6 0L7 9H3m16 7L14 5h-3m5 3h3" />
+  </svg>
+}
+
+const mobile = [
+  { to: '/', label: 'Home', icon: House },
+  { to: '/trips', label: 'Trips', icon: Route },
+  { to: '/garage', label: 'Garage', icon: Motorcycle },
+  { to: '/fuel', label: 'Fuel', icon: Fuel },
   { to: '/profile', label: 'Profile', icon: UserRound },
 ]
+const pages = { '/': 'Overview', '/trips': 'Trips', '/garage': 'Garage', '/fuel': 'Fuel', '/expenses': 'Expenses' }
 
-const desktopNavItems = [
-  { to: '/', label: 'Overview', icon: House },
-  { to: '/trips', label: 'Trips', icon: MapPin },
-  { to: '/garage', label: 'Garage', icon: Bike },
-  { to: '/fuel', label: 'Fuel', icon: Fuel },
-  { to: '/expenses', label: 'Expenses', icon: CircleDollarSign },
-  { to: '/profile', label: 'Rider profile', icon: UserRound },
-  { to: '/settings', label: 'Settings', icon: Settings },
-]
+function RiderMenu() {
+  const { data: profile } = useProfile()
+  const [open, setOpen] = useState(false)
+  const container = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
 
-function pageLabel(pathname: string) {
-  if (pathname === '/') return 'Overview'
-  if (pathname.startsWith('/trips')) return pathname.includes('/replay') ? 'Journey replay' : 'Journeys'
-  if (pathname.startsWith('/garage')) return 'Garage'
-  if (pathname.startsWith('/fuel')) return 'Fuel journal'
-  if (pathname.startsWith('/expenses')) return 'Riding costs'
-  if (pathname.startsWith('/settings')) return 'Settings'
-  if (pathname.startsWith('/achievements')) return 'Milestones'
-  if (pathname.startsWith('/profile')) return 'Rider profile'
-  return 'MyRide'
+  useEffect(() => {
+    if (!open) return
+    function dismiss(event: Event) {
+      if (!container.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+    }
+  }, [open])
+
+  return (
+    <div className="relative" ref={container} onKeyDown={event => {
+      if (event.key === 'Escape') { setOpen(false); trigger.current?.focus() }
+    }}>
+      <button ref={trigger} className="account-trigger" aria-label="Rider menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <img src={profile?.photoDataUrl || helmet} alt="" />
+        <span>{profile?.name?.trim().split(/\s+/)[0] || 'Rider'}</span>
+        <ChevronDown size={16} />
+      </button>
+      {open && <nav className="account-panel" aria-label="Rider pages" onClick={() => setOpen(false)}>
+        <NavLink to="/profile">Rider profile</NavLink>
+        <NavLink to="/expenses" className="mobile-only">Expenses</NavLink>
+        <NavLink to="/achievements">Achievements</NavLink>
+        <NavLink to="/settings">Settings</NavLink>
+      </nav>}
+    </div>
+  )
 }
 
 export function AppShell({ children }: PropsWithChildren) {
   const { pathname } = useLocation()
-  const sidebarOpen = useUiStore((state) => state.sidebarOpen)
-  const setSidebarOpen = useUiStore((state) => state.setSidebarOpen)
-
+  const { dark } = useAppearance()
   return (
-    <div className={cn('rider-app min-h-svh text-stone-950', pathname === '/' ? 'rider-home' : 'journal-pages')}>
-      <aside
-        className={cn(
-          'rider-sidebar fixed inset-y-0 left-0 z-40 flex w-[15rem] flex-col overflow-y-auto border-r border-white/10 px-4 py-7 text-white shadow-2xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none',
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full',
-        )}
-        aria-label="Primary navigation"
-      >
-        <div className="flex items-start justify-between gap-4 px-1">
-          <NavLink to="/" className="rider-brand" onClick={() => setSidebarOpen(false)}>
-            <svg viewBox="0 0 142 58" aria-hidden="true">
-              <path fill="currentColor" d="M2 42 29 16 40 24 61 1 84 22 94 16 123 38 94 25 83 32 62 13 53 25 47 24 39 34 29 24Z" />
-              <path fill="currentColor" d="M35 56C50 37 115 47 124 31C123 47 73 43 63 56Z" />
-              <path fill="#e76b23" fillRule="evenodd" d="M126 37Q112 21 112 15a14 14 0 1 1 28 0Q140 22 126 37M126 9a6 6 0 1 0 0 12 6 6 0 1 0 0-12" />
+    <div className="rider-app">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <NavLink to="/" className="wordmark" aria-label="MyRide home">MYRIDE
+            <svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.1">
+              <rect x="1.5" y="1.5" width="25" height="25" rx="2"/>
+              <path d="M6 22V7l4 5 4-5v15m4 0V6h4v8h-4l5 8M5 17h5" />
             </svg>
-            <span>MyRide</span>
           </NavLink>
-          <Button variant="ghost" className="h-10 min-h-10 px-2 text-white hover:bg-white/10 hover:text-white lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close menu">
-            <X size={20} />
-          </Button>
-        </div>
-
-        <nav className="mt-6 grid gap-1" aria-label="Main pages">
-          {desktopNavItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              onClick={() => setSidebarOpen(false)}
-              className={({ isActive }) => cn(
-                'group flex min-h-12 items-center gap-3 rounded-r-md border-l-2 border-transparent px-3 text-sm font-semibold text-[#c1cbb8] transition duration-150 hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300',
-                isActive && 'rider-nav-active',
-              )}
-            >
-              <item.icon className="opacity-70 transition group-hover:opacity-100" size={21} aria-hidden="true" />
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <NavLink className="rider-patch" to="/achievements" onClick={() => setSidebarOpen(false)} aria-label="Rider achievements">
-          <img src={patch} alt="" width="237" height="237" />
-        </NavLink>
-      </aside>
-
-      {sidebarOpen ? <button className="fixed inset-0 z-30 bg-stone-950/35 backdrop-blur-[2px] lg:hidden" aria-label="Close menu" onClick={() => setSidebarOpen(false)} /> : null}
-
-      <div className="rider-content lg:pl-[15rem]">
-        <header className="rider-topbar sticky top-0 z-20 grid min-h-16 grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-stone-300/60 px-4 backdrop-blur-xl md:px-7 lg:grid-cols-[1fr_auto] lg:px-9">
-          <Button variant="ghost" className="h-10 min-h-10 px-2 lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
-            <Menu size={21} />
-          </Button>
-          <div className="min-w-0">
-            <p className="flex items-center gap-2.5 truncate text-[10px] font-bold uppercase tracking-[0.15em] text-stone-500"><Route size={14} className="hidden text-[#a8492c] sm:block" aria-hidden="true" /><span>MyRide <span className="mx-1 text-stone-400">/</span> <span className="text-stone-800">{pageLabel(pathname)}</span></span></p>
+          <aside aria-label="Primary navigation" className="desktop-nav">
+            <nav aria-label="Main pages">{Object.entries(pages).map(([to,label]) =>
+              <NavLink key={to} end={to === '/'} to={to}>{label}</NavLink>)}</nav>
+          </aside>
+          <div className="top-tools">
+            <button type="button" className="theme-toggle" aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+              onClick={() => setAppearance(dark ? 'light' : 'dark')}>
+              {dark ? <Sun /> : <Moon />}
+            </button>
+            <RiderMenu key={pathname} />
           </div>
-          {pathname !== '/' && <SyncIndicator />}
-        </header>
-
-        <ActiveTripTracker />
-
-        <main className="mx-auto min-h-[calc(100svh-4rem)] w-full max-w-[90rem] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 md:px-7 md:pt-8 lg:px-9 lg:pb-14 lg:pt-9">
-          {children}
-        </main>
-
-        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-stone-200 bg-[#fffdf9]/94 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_rgb(26_24_23/0.07)] backdrop-blur-xl lg:hidden" aria-label="Mobile navigation">
-          {mobileNavItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) => cn(
-                'relative flex min-h-16 flex-col items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-[0.04em] text-stone-600 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-teal-800',
-                isActive && 'text-teal-900 after:absolute after:inset-x-5 after:top-0 after:h-0.5 after:rounded-full after:bg-teal-900',
-              )}
-            >
-              <item.icon size={19} aria-hidden="true" />
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
+        </div>
+      </header>
+      <ActiveTripTracker />
+      <main className={pathname === '/' ? 'page home' : 'page journal-pages'}>{children}</main>
+      <footer className="journal-footer"><NavLink to="/achievements">Achievements</NavLink><NavLink to="/settings">Settings</NavLink><SyncIndicator /></footer>
+      <nav className="mobile-nav" aria-label="Mobile navigation">
+        {mobile.map(({to,label,icon:Icon}) => <NavLink key={to} to={to} end={to === '/'}>
+          <Icon size={21} aria-hidden="true" />{label}
+        </NavLink>)}
+      </nav>
     </div>
   )
 }

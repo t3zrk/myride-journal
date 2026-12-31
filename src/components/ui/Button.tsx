@@ -7,11 +7,11 @@ type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive'
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> { variant?: Variant }
 
 const styles: Record<Variant, string> = {
-  primary: 'border-[#ac4325] bg-[#ac4325] text-white shadow-[0_3px_0_rgb(112_48_26/0.12)] hover:-translate-y-px hover:border-[#91371d] hover:bg-[#91371d]',
-  secondary: 'border-stone-950 bg-stone-950 text-white shadow-sm hover:-translate-y-px hover:bg-stone-800',
-  outline: 'border-stone-300 bg-white/75 text-stone-900 shadow-sm hover:-translate-y-px hover:border-teal-300 hover:bg-teal-50/80 hover:text-teal-950',
-  ghost: 'border-transparent bg-transparent text-stone-700 hover:bg-stone-100/90 hover:text-stone-950',
-  destructive: 'border-red-700 bg-red-700 text-white shadow-sm hover:-translate-y-px hover:border-red-800 hover:bg-red-800',
+  primary: 'border-stone-950 bg-stone-950 text-stone-50 hover:bg-stone-800',
+  secondary: 'border-stone-950 bg-stone-950 text-stone-50 hover:bg-stone-800',
+  outline: 'border-stone-700 bg-transparent text-stone-950 hover:bg-stone-100',
+  ghost: 'border-transparent text-stone-700 hover:bg-stone-100',
+  destructive: 'border-red-700 text-red-700 hover:bg-red-50',
 }
 
 function buttonClassName(variant: Variant = 'primary', className?: string) {

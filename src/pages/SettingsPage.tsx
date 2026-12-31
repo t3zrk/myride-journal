@@ -1,3 +1,4 @@
+import { setAppearance, useAppearance, type Appearance } from '../stores/appearance'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { DataManagement } from '../components/DataManagement'
@@ -15,6 +16,7 @@ import { useUiStore } from '../stores/uiStore'
 import type { UserSettings } from '../types/myride'
 
 export function SettingsPage() {
+  const { mode } = useAppearance()
   const { data: settings } = useSettings()
   const { data: dashboard } = useDashboardData()
   const invalidate = useInvalidateMyRide()
@@ -63,10 +65,19 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto grid max-w-4xl gap-6 md:gap-8">
-      <PageHeader scene="gauge" eyebrow="Settings" title="Application Settings" />
+      <PageHeader scene="kit" eyebrow="Settings" title="Application Settings" />
 
       <form onSubmit={save} className="surface-panel grid gap-x-8 gap-y-3 p-5 md:grid-cols-2 md:p-6">
         <Section title="General" className="md:col-span-2">
+          <div className="mb-4 max-w-sm">
+            <Field label="Appearance on this device">
+              <Select value={mode} onChange={(event) => setAppearance(event.target.value as Appearance)}>
+                <option value="system">Follow system</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </Select>
+            </Field>
+          </div>
           <div className="max-w-sm"><Field label="Date display"><Select value={form.dateFormat} onChange={(e) => setForm({ ...form, dateFormat: e.target.value as UserSettings['dateFormat'] })}><option value="local">Local</option><option value="iso">ISO</option></Select></Field></div>
         </Section>
         <Section title="Units" className="md:col-span-2">

@@ -143,7 +143,7 @@ export function TripFormPage() {
 
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
-      <PageHeader scene="compass" eyebrow={editing ? 'Edit trip' : 'Create trip'} title={editing ? 'Edit Journey Details' : 'Record a New Journey'} />
+      <PageHeader scene="road" eyebrow={editing ? 'Edit trip' : 'Create trip'} title={editing ? 'Edit Journey Details' : 'Record a New Journey'} />
 
       <form onSubmit={onSubmit} className="surface-panel grid gap-5 p-5 md:p-6">
         <Field label="Trip name">
